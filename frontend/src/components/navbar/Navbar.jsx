@@ -79,7 +79,7 @@ export default function Navbar() {
                 onClick={handleLogout}
                 aria-label="Logout"
                 title="Logout"
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#c9b9a8] px-2.5 py-2 text-xs font-semibold text-[#493d33] transition hover:bg-[#eee7dd] sm:gap-2 sm:rounded-xl sm:px-5 sm:py-3 sm:text-sm"
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-border px-2.5 py-2 text-xs font-semibold text-coffee-dark transition hover:bg-cream sm:gap-2 sm:rounded-xl sm:px-5 sm:py-3 sm:text-sm"
               >
                 <LogOut size={16} />
                 <span className="hidden sm:inline">Logout</span>

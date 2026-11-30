@@ -19,8 +19,8 @@ export default function Hero() {
         </div>
 
         {/* Cinematic overlays */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17251d]/85 via-[#17251d]/50 to-transparent" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#17251d]/40 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-dark/85 via-forest-dark/50 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-dark/40 to-transparent" />
 
         {/* Hero copy */}
         <div className="mx-auto flex min-h-[200px] w-full max-w-[1600px] items-center px-6 sm:min-h-[230px] sm:px-10 md:px-14 lg:min-h-[260px] lg:px-20 xl:px-24">

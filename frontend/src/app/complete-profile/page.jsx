@@ -60,7 +60,7 @@ export default function CompleteProfilePage() {
 
   return (
     <main className="grid min-h-screen place-items-center bg-ivory p-6">
-      <section className="w-full max-w-[440px] border border-[#e8e4db] bg-white p-8 shadow-xl sm:p-12">
+      <section className="w-full max-w-[440px] border border-border bg-white p-8 shadow-xl sm:p-12">
         <div className="mb-7">
           <h1 className="mt-0 font-display text-4xl text-forest">
             Hi, new user!
@@ -76,7 +76,7 @@ export default function CompleteProfilePage() {
             Full name
           </label>
 
-          <div className="flex min-h-12 items-center gap-3 border border-[#e5e2da] px-3 focus-within:border-forest">
+          <div className="flex min-h-12 items-center gap-3 border border-border px-3 focus-within:border-forest">
             <UserRound size={18} className="shrink-0 text-stone-400" />
 
             <input
@@ -96,7 +96,7 @@ export default function CompleteProfilePage() {
             Phone number
           </label>
 
-          <div className="flex min-h-12 items-center border border-[#e5e2da] focus-within:border-forest">
+          <div className="flex min-h-12 items-center border border-border focus-within:border-forest">
             <Phone size={18} className="ml-3 shrink-0 text-stone-400" />
 
             <select
@@ -117,7 +117,7 @@ export default function CompleteProfilePage() {
               <option value="+33">+33 (FR)</option>
             </select>
 
-            <span className="h-6 w-px bg-[#e5e2da]" />
+            <span className="h-6 w-px bg-border" />
 
             <input
               type="tel"

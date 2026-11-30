@@ -281,7 +281,7 @@ export default function EnquiryDetailPage() {
   return (
     <main className="flex min-h-screen flex-col bg-ivory text-coffee">
       {/* Header */}
-      <header className="flex items-center justify-between gap-4 border-b border-[#dedbd2] px-5 py-5 sm:px-10">
+      <header className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-10">
         <div className="flex min-w-0 items-center gap-4">
           <button
             onClick={() => router.push("/staff/dashboard")}
@@ -344,7 +344,7 @@ export default function EnquiryDetailPage() {
                     className={`max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[70%] ${
                       isStaff
                         ? "rounded-br-sm bg-forest text-white"
-                        : "rounded-bl-sm border border-[#dedbd2] bg-white text-coffee"
+                        : "rounded-bl-sm border border-border bg-white text-coffee"
                     }`}
                   >
                     <div className="mb-2 flex items-center gap-2 text-[10px] opacity-70">
@@ -380,7 +380,7 @@ export default function EnquiryDetailPage() {
 
         {/* Internal notes */}
         {enquiry.notes?.length > 0 && (
-          <div className="mt-8 border-t border-[#dedbd2] pt-5">
+          <div className="mt-8 border-t border-border pt-5">
             <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-wood">
               <StickyNote size={15} />
               Internal notes · Staff only
@@ -405,7 +405,7 @@ export default function EnquiryDetailPage() {
         )}
 
         {/* Composer */}
-        <div className="mt-8 border-t border-[#dedbd2] pt-6">
+        <div className="mt-8 border-t border-border pt-6">
           {error && (
             <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {error}
@@ -422,7 +422,7 @@ export default function EnquiryDetailPage() {
                 className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                   mode === "reply"
                     ? "bg-forest text-white"
-                    : "border border-[#dedbd2] bg-white text-coffee"
+                    : "border border-border bg-white text-coffee"
                 }`}
               >
                 <MessageSquare size={14} />
@@ -437,7 +437,7 @@ export default function EnquiryDetailPage() {
                 className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                   mode === "note"
                     ? "bg-coffee text-white"
-                    : "border border-[#dedbd2] bg-white text-coffee"
+                    : "border border-border bg-white text-coffee"
                 }`}
               >
                 <StickyNote size={14} />
@@ -485,7 +485,7 @@ export default function EnquiryDetailPage() {
               }
               rows={5}
               maxLength={5000}
-              className="w-full resize-y rounded-xl border border-[#dedbd2] bg-white p-4 text-sm leading-relaxed outline-none transition placeholder:text-stone-400 focus:border-forest"
+              className="w-full resize-y rounded-xl border border-border bg-white p-4 text-sm leading-relaxed outline-none transition placeholder:text-stone-400 focus:border-forest"
             />
 
             <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

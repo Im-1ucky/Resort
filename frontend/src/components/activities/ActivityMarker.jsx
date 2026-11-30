@@ -19,10 +19,10 @@ export default function ActivityMarker({
         type="button"
         aria-label={`Explore ${activity.title}`}
         onClick={() => onClick(activity)}
-        className={`group relative flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#F5F2EA] shadow-lg transition-all duration-200 hover:z-20 hover:scale-110 ${
+        className={`group relative flex h-5 w-5 items-center justify-center rounded-full border-2 border-ivory shadow-lg transition-all duration-200 hover:z-20 hover:scale-110 ${
           selected
-            ? "scale-110 bg-coffee text-[#F5F2EA]"
-            : "bg-[#A58A62] text-white hover:bg-coffee-dark"
+            ? "scale-110 bg-coffee text-ivory"
+            : "bg-wood text-white hover:bg-coffee-dark"
         }`}
       >
         <MapPin size={10} fill="currentColor" strokeWidth={1.0} />

@@ -221,7 +221,7 @@ export default function ExpandedEventCard({
         role="dialog"
         aria-modal="true"
         aria-label={event.title}
-        className="relative flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-[#f5f2eb] shadow-2xl"
+        className="relative flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-ivory shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
@@ -234,7 +234,7 @@ export default function ExpandedEventCard({
         </button>
 
         {/* Event image gallery */}
-        <div className="relative h-48 flex-none overflow-hidden bg-[#dedbd2] sm:h-72 lg:h-[340px]">
+        <div className="relative h-48 flex-none overflow-hidden bg-border sm:h-72 lg:h-[340px]">
           <div
             ref={galleryRef}
             className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
@@ -306,7 +306,7 @@ export default function ExpandedEventCard({
             {event.title}
           </h2>
 
-          <p className="mt-5 whitespace-pre-line text-sm leading-7 text-[#625f55] sm:text-base">
+          <p className="mt-5 whitespace-pre-line text-sm leading-7 text-muted sm:text-base">
             {event.description}
           </p>
         </div>
@@ -316,7 +316,7 @@ export default function ExpandedEventCard({
           <button
             type="button"
             onClick={() => onEnquire?.(event)}
-            className="flex items-center justify-center gap-3 rounded-md bg-forest px-7 py-3.5 text-[10px] font-semibold tracking-[0.16em] text-[#F5F2EA] transition hover:bg-forest-light"
+            className="flex items-center justify-center gap-3 rounded-md bg-forest px-7 py-3.5 text-[10px] font-semibold tracking-[0.16em] text-ivory transition hover:bg-forest-light"
           >
             <MessageCircle size={17} strokeWidth={1.7} />
             ENQUIRE

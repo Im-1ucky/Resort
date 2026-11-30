@@ -75,14 +75,14 @@ export default function EventsSection({ onEventEnquire }) {
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   return (
-    <section className="overflow-hidden bg-[#f5f2eb] pt-0 pb-16 sm:pb-20">
+    <section className="overflow-hidden bg-ivory pt-0 pb-16 sm:pb-20">
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-4 px-6 sm:px-12 lg:px-0">
-          <p className="text-[13px] font-semibold tracking-[0.22em] text-[#9a7658]">
+          <p className="text-[13px] font-semibold tracking-[0.22em] text-wood">
             LIFE AT THE ESTATE
           </p>
 
-          <h2 className="mt-3 whitespace-nowrap font-display text-3xl leading-tight text-[#263b30] sm:text-4xl lg:text-5xl">
+          <h2 className="mt-3 whitespace-nowrap font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-5xl">
             Where moments{" "}
             <span className="italic">come alive.</span>
           </h2>

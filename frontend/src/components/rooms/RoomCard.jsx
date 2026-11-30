@@ -13,13 +13,13 @@ function getVariant(room) {
 
 const variants = {
   standard: {
-    border: "border-[#dedbd5]",
+    border: "border-border",
   },
   deluxe: {
-    border: "border-[#c9b99f]",
+    border: "border-border",
   },
   villa: {
-    border: "border-[#b9c1ad]",
+    border: "border-border",
   },
 };
 
@@ -97,7 +97,7 @@ export default function RoomCard({ room, onSelect, price }) {
       className={`group flex w-[340px] flex-none cursor-pointer flex-col overflow-hidden rounded-xl border ${style.border} bg-white text-left transition-shadow duration-300 hover:shadow-xl sm:w-[460px]`}
     >
       {/* Room image */}
-      <div className="aspect-[16/8] overflow-hidden bg-[#e7e2d8]">
+      <div className="aspect-[16/8] overflow-hidden bg-surface">
         <img
           src={image}
           alt={getDisplayName(room)}
@@ -117,9 +117,9 @@ export default function RoomCard({ room, onSelect, price }) {
         </h3>
 
         {/* Guest capacity and area */}
-        <div className="mt-3 grid grid-cols-2 gap-3 border-b border-[#e9e5dc] py-3">
+        <div className="mt-3 grid grid-cols-2 gap-3 border-b border-border-subtle py-3">
           <div>
-            <p className="text-[10px] tracking-[0.15em] text-[#968d80]">
+            <p className="text-[10px] tracking-[0.15em] text-muted-light">
               MAXIMUM GUESTS
             </p>
             <p className="mt-1 text-sm font-medium text-forest">
@@ -128,7 +128,7 @@ export default function RoomCard({ room, onSelect, price }) {
           </div>
 
           <div>
-            <p className="text-[10px] tracking-[0.15em] text-[#968d80]">
+            <p className="text-[10px] tracking-[0.15em] text-muted-light">
               ROOM AREA
             </p>
             <p className="mt-1 text-sm font-medium text-forest">
@@ -140,7 +140,7 @@ export default function RoomCard({ room, onSelect, price }) {
         {/* Price and booking */}
         <div className="mt-auto flex items-center justify-between gap-3 pt-3">
           <div>
-            <p className="text-[10px] tracking-wider text-[#968d80]">
+            <p className="text-[10px] tracking-wider text-muted-light">
               STARTING FROM
             </p>
 
@@ -149,7 +149,7 @@ export default function RoomCard({ room, onSelect, price }) {
                 ? `₹${Math.round(price).toLocaleString("en-IN")}`
                 : "—"}
 
-              <span className="ml-1 font-sans text-xs text-[#968d80]">
+              <span className="ml-1 font-sans text-xs text-muted-light">
                 / night
               </span>
             </p>

@@ -82,7 +82,7 @@ function getBookingPages(current, total) {
 
 function StatCard({ title, value, detail, icon: Icon }) {
   return (
-    <div className="border border-[#e8e4db] bg-white p-5">
+    <div className="border border-border bg-white p-5">
       <div className="flex items-center justify-between">
         <span className="text-xs text-stone-500">{title}</span>
         <Icon size={18} className="text-wood" />
@@ -688,11 +688,11 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="min-h-screen bg-ivory text-coffee lg:flex">
-      <aside className="flex w-full shrink-0 flex-col border-b border-[#dedbd2] bg-white lg:sticky lg:top-0 lg:h-screen lg:w-[260px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+      <aside className="flex w-full shrink-0 flex-col border-b border-border bg-white lg:sticky lg:top-0 lg:h-screen lg:w-[260px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <nav className="flex gap-2 overflow-x-auto p-4 lg:flex-1 lg:flex-col">
           <button
             onClick={() => router.push("/")}
-            className="mb-3 flex shrink-0 items-center gap-3 border-b border-[#eeeae2] px-3 py-4 text-xs font-semibold text-stone-500 transition hover:text-forest"
+            className="mb-3 flex shrink-0 items-center gap-3 border-b border-border-subtle px-3 py-4 text-xs font-semibold text-stone-500 transition hover:text-forest"
           >
             <ChevronLeft size={17} />
             Back to Home
@@ -714,7 +714,7 @@ export default function AdminDashboardPage() {
           ))}
         </nav>
 
-        <div className="hidden border-t border-[#eeeae2] p-5 lg:block">
+        <div className="hidden border-t border-border-subtle p-5 lg:block">
           <p className="truncate text-xs font-semibold">
             {user.name}
           </p>
@@ -734,7 +734,7 @@ export default function AdminDashboardPage() {
       </aside>
 
       <section className="min-w-0 flex-1 px-5 py-7 sm:px-8 lg:px-12 lg:py-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#dedbd2] pb-7">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-7">
           <div>
             <h1 className="mt-2 font-display text-4xl text-forest">
               Welcome back, {user.name}.
@@ -794,8 +794,8 @@ export default function AdminDashboardPage() {
 
             {/* Bookings */}
             <div className="mt-10">
-              <div className="border border-[#e8e4db] bg-white">
-                <div className="flex flex-col justify-between gap-4 border-b border-[#eeeae2] p-5 sm:flex-row sm:items-center">
+              <div className="border border-border bg-white">
+                <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="font-display text-2xl text-forest">
                       Bookings
@@ -834,7 +834,7 @@ export default function AdminDashboardPage() {
                 {bookingSearchOpen && (
                   <form
                     onSubmit={handleBookingSearch}
-                    className="flex flex-col gap-3 border-b border-[#eeeae2] px-5 py-4 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-3 border-b border-border-subtle px-5 py-4 sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Search
@@ -898,7 +898,7 @@ export default function AdminDashboardPage() {
                       {bookings.map((booking) => (
                         <div
                           key={booking.id}
-                          className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eeeae2] p-5 last:border-0"
+                          className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle p-5 last:border-0"
                         >
                           <div className="min-w-0">
                             <p className="text-xs font-semibold text-coffee">
@@ -936,7 +936,7 @@ export default function AdminDashboardPage() {
 
                     {/* Pagination */}
                     {bookingPagination.totalPages > 1 && (
-                      <div className="flex flex-col justify-between gap-4 border-t border-[#eeeae2] px-5 py-5 sm:flex-row sm:items-center">
+                      <div className="flex flex-col justify-between gap-4 border-t border-border-subtle px-5 py-5 sm:flex-row sm:items-center">
                         <p className="text-[10px] text-stone-500">
                           Showing {(bookingPage - 1) * 10 + 1}–
                           {Math.min(
@@ -956,7 +956,7 @@ export default function AdminDashboardPage() {
                               )
                             }
                             aria-label="Previous page"
-                            className="grid size-9 place-items-center border border-[#dedbd2] text-forest transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-30"
+                            className="grid size-9 place-items-center border border-border text-forest transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-30"
                           >
                             <ChevronLeft size={16} />
                           </button>
@@ -985,7 +985,7 @@ export default function AdminDashboardPage() {
                                 className={`grid size-9 place-items-center border text-xs transition ${
                                   bookingPage === page
                                     ? "border-forest bg-forest text-white"
-                                    : "border-[#dedbd2] text-coffee hover:bg-ivory"
+                                    : "border-border text-coffee hover:bg-ivory"
                                 }`}
                               >
                                 {page}
@@ -1008,7 +1008,7 @@ export default function AdminDashboardPage() {
                               )
                             }
                             aria-label="Next page"
-                            className="grid size-9 place-items-center border border-[#dedbd2] text-forest transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-30"
+                            className="grid size-9 place-items-center border border-border text-forest transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-30"
                           >
                             <ChevronRight size={16} />
                           </button>
@@ -1052,7 +1052,7 @@ export default function AdminDashboardPage() {
 
                           <form
                             onSubmit={createStaffMember}
-                            className="grid gap-4 border border-[#e8e4db] bg-white p-5 sm:grid-cols-2 lg:grid-cols-5"
+                            className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-2 lg:grid-cols-5"
                           >
                             <div>
                               <label className="mb-2 block text-xs font-semibold">Full name</label>
@@ -1062,7 +1062,7 @@ export default function AdminDashboardPage() {
                                 placeholder="e.g. Ananya Rao"
                                 value={newStaff.name}
                                 onChange={(e) => setNewStaff((s) => ({ ...s, name: e.target.value }))}
-                                className="h-11 w-full border border-[#dedbd2] px-3 text-sm outline-none focus:border-forest"
+                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
                               />
                             </div>
 
@@ -1074,7 +1074,7 @@ export default function AdminDashboardPage() {
                                 placeholder="ananya@resort.in"
                                 value={newStaff.email}
                                 onChange={(e) => setNewStaff((s) => ({ ...s, email: e.target.value }))}
-                                className="h-11 w-full border border-[#dedbd2] px-3 text-sm outline-none focus:border-forest"
+                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
                               />
                             </div>
 
@@ -1085,7 +1085,7 @@ export default function AdminDashboardPage() {
                                 placeholder="+919876543210"
                                 value={newStaff.phone}
                                 onChange={(e) => setNewStaff((s) => ({ ...s, phone: e.target.value }))}
-                                className="h-11 w-full border border-[#dedbd2] px-3 text-sm outline-none focus:border-forest"
+                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
                               />
                             </div>
 
@@ -1094,7 +1094,7 @@ export default function AdminDashboardPage() {
                               <select
                                 value={newStaff.role}
                                 onChange={(e) => setNewStaff((s) => ({ ...s, role: e.target.value }))}
-                                className="h-11 w-full border border-[#dedbd2] bg-white px-3 text-sm outline-none focus:border-forest"
+                                className="h-11 w-full border border-border bg-white px-3 text-sm outline-none focus:border-forest"
                               >
                                 <option value="RESERVATIONS">Reservations</option>
                                 <option value="SALES">Sales</option>
@@ -1112,7 +1112,7 @@ export default function AdminDashboardPage() {
                                 placeholder="Min 8 characters"
                                 value={newStaff.password}
                                 onChange={(e) => setNewStaff((s) => ({ ...s, password: e.target.value }))}
-                                className="h-11 w-full border border-[#dedbd2] px-3 text-sm outline-none focus:border-forest"
+                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
                               />
                             </div>
 
@@ -1154,7 +1154,7 @@ export default function AdminDashboardPage() {
                                 placeholder="Enter new password (min 8 characters)"
                                 value={resetPasswordValue}
                                 onChange={(e) => setResetPasswordValue(e.target.value)}
-                                className="h-11 flex-1 border border-[#dedbd2] px-3 text-sm outline-none focus:border-forest"
+                                className="h-11 flex-1 border border-border px-3 text-sm outline-none focus:border-forest"
                               />
                               <button
                                 type="submit"
@@ -1174,9 +1174,9 @@ export default function AdminDashboardPage() {
                             </h2>
                           </div>
 
-                          <div className="overflow-x-auto border border-[#e8e4db] bg-white">
+                          <div className="overflow-x-auto border border-border bg-white">
                             <table className="w-full min-w-[780px] text-left">
-                              <thead className="border-b border-[#eeeae2] bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
+                              <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
                                 <tr>
                                   <th className="px-5 py-4">Name</th>
                                   <th className="px-5 py-4">Email</th>
@@ -1193,7 +1193,7 @@ export default function AdminDashboardPage() {
                                   const isSelf = member.id === user.id;
 
                                   return (
-                                    <tr key={member.id} className="border-b border-[#eeeae2] last:border-0">
+                                    <tr key={member.id} className="border-b border-border-subtle last:border-0">
                                       <td className="px-5 py-4">
                                         <input
                                           type="text"
@@ -1204,7 +1204,7 @@ export default function AdminDashboardPage() {
                                               [member.id]: { ...edit, name: e.target.value },
                                             }))
                                           }
-                                          className="w-40 border border-[#dedbd2] px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+                                          className="w-40 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
                                         />
                                       </td>
 
@@ -1218,7 +1218,7 @@ export default function AdminDashboardPage() {
                                               [member.id]: { ...edit, email: e.target.value },
                                             }))
                                           }
-                                          className="w-48 border border-[#dedbd2] px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+                                          className="w-48 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
                                         />
                                       </td>
 
@@ -1233,7 +1233,7 @@ export default function AdminDashboardPage() {
                                               [member.id]: { ...edit, phone: e.target.value },
                                             }))
                                           }
-                                          className="w-36 border border-[#dedbd2] px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+                                          className="w-36 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
                                         />
                                       </td>
 
@@ -1246,7 +1246,7 @@ export default function AdminDashboardPage() {
                                               [member.id]: { ...edit, role: e.target.value },
                                             }))
                                           }
-                                          className="border border-[#dedbd2] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+                                          className="border border-border bg-white px-2.5 py-1.5 text-xs outline-none focus:border-forest"
                                         >
                                           <option value="RESERVATIONS">RESERVATIONS</option>
                                           <option value="SALES">SALES</option>
@@ -1324,7 +1324,7 @@ export default function AdminDashboardPage() {
 
                     <form
                       onSubmit={createRoomType}
-                      className="grid gap-4 border border-[#e8e4db] bg-white p-5 sm:grid-cols-2 lg:grid-cols-4"
+                      className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-2 lg:grid-cols-4"
                     >
                       {[
                         ["name", "Category name", "e.g. Premium Suite"],
@@ -1366,7 +1366,7 @@ export default function AdminDashboardPage() {
                               }))
                             }
                             placeholder={placeholder}
-                            className="h-11 w-full border border-[#dedbd2] px-3 text-sm outline-none focus:border-forest"
+                            className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
                           />
                         </div>
                       ))}
@@ -1389,9 +1389,9 @@ export default function AdminDashboardPage() {
                 </h2>
               </div>
 
-              <div className="overflow-x-auto border border-[#e8e4db] bg-white">
+              <div className="overflow-x-auto border border-border bg-white">
                 <table className="w-full min-w-[600px] text-left">
-                  <thead className="border-b border-[#eeeae2] bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
+                  <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
                     <tr>
                       <th className="px-5 py-4">Room category</th>
                       <th className="px-5 py-4">Area / Amenities</th>
@@ -1414,7 +1414,7 @@ export default function AdminDashboardPage() {
                       return (
                         <tr
                           key={type.id}
-                          className="border-b border-[#eeeae2] last:border-0"
+                          className="border-b border-border-subtle last:border-0"
                         >
                           <td className="px-5 py-4">
                             <p className="text-xs font-semibold">
@@ -1442,7 +1442,7 @@ export default function AdminDashboardPage() {
                                     },
                                   }))
                                 }
-                                className="w-28 border border-[#dedbd2] px-2 py-2 text-xs outline-none focus:border-forest"
+                                className="w-28 border border-border px-2 py-2 text-xs outline-none focus:border-forest"
                               />
 
                               <input
@@ -1458,7 +1458,7 @@ export default function AdminDashboardPage() {
                                     },
                                   }))
                                 }
-                                className="w-64 border border-[#dedbd2] px-2 py-2 text-xs outline-none focus:border-forest"
+                                className="w-64 border border-border px-2 py-2 text-xs outline-none focus:border-forest"
                               />
                             </div>
                           </td>
@@ -1478,7 +1478,7 @@ export default function AdminDashboardPage() {
                                 }
                                 maxLength={6}
                                 placeholder="DR"
-                                className="w-16 border border-[#dedbd2] px-2 py-2 text-xs uppercase outline-none focus:border-forest"
+                                className="w-16 border border-border px-2 py-2 text-xs uppercase outline-none focus:border-forest"
                               />
 
                               <input
@@ -1495,7 +1495,7 @@ export default function AdminDashboardPage() {
                                     },
                                   }))
                                 }
-                                className="w-20 border border-[#dedbd2] px-2 py-2 text-xs outline-none focus:border-forest"
+                                className="w-20 border border-border px-2 py-2 text-xs outline-none focus:border-forest"
                               />
 
                               <button
@@ -1522,7 +1522,7 @@ export default function AdminDashboardPage() {
                                   [type.id]: event.target.value,
                                 }))
                               }
-                              className="w-20 border border-[#dedbd2] px-3 py-2 text-sm outline-none focus:border-forest"
+                              className="w-20 border border-border px-3 py-2 text-sm outline-none focus:border-forest"
                             />
                           </td>
 
@@ -1541,7 +1541,7 @@ export default function AdminDashboardPage() {
                                   [type.id]: event.target.value,
                                 }))
                               }
-                              className="w-20 border border-[#dedbd2] px-3 py-2 text-sm outline-none focus:border-forest"
+                              className="w-20 border border-border px-3 py-2 text-sm outline-none focus:border-forest"
                             />
                           </td>
 
@@ -1602,7 +1602,7 @@ export default function AdminDashboardPage() {
 
               <form
                 onSubmit={addRoom}
-                className="grid gap-4 border border-[#e8e4db] bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+                className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
               >
                 <div>
                   <label className="mb-2 block text-xs font-semibold">
@@ -1615,7 +1615,7 @@ export default function AdminDashboardPage() {
                     onChange={(event) =>
                       setRoomTypeId(event.target.value)
                     }
-                    className="h-11 w-full border border-[#dedbd2] bg-white px-3 text-sm outline-none focus:border-forest"
+                    className="h-11 w-full border border-border bg-white px-3 text-sm outline-none focus:border-forest"
                   >
                     <option value="">Select category</option>
 
@@ -1643,7 +1643,7 @@ export default function AdminDashboardPage() {
                     onChange={(event) =>
                       setRoomCount(event.target.value)
                     }
-                    className="h-11 w-full border border-[#dedbd2] px-3 text-sm outline-none focus:border-forest"
+                    className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
                   />
                 </div>
 
@@ -1670,9 +1670,9 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
 
-              <div className="overflow-x-auto border border-[#e8e4db] bg-white">
+              <div className="overflow-x-auto border border-border bg-white">
                 <table className="w-full min-w-[650px] text-left">
-                  <thead className="border-b border-[#eeeae2] bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
+                  <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
                     <tr>
                       <th className="px-5 py-4">Room</th>
                       <th className="px-5 py-4">Category</th>
@@ -1685,7 +1685,7 @@ export default function AdminDashboardPage() {
                     {rooms.map((room) => (
                       <tr
                         key={room.id}
-                        className="border-b border-[#eeeae2] last:border-0"
+                        className="border-b border-border-subtle last:border-0"
                       >
                         <td className="px-5 py-4 text-xs font-semibold">
                           {room.roomNumber}

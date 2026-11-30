@@ -7,7 +7,7 @@ export default function EventCard({ event, onClick }) {
       onClick={onClick}
       className="group w-full overflow-hidden rounded-xl bg-white text-left"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#dedbd2]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-border">
         <img
           src={event.image}
           alt={event.title}
@@ -18,7 +18,7 @@ export default function EventCard({ event, onClick }) {
       </div>
 
       <div className="px-1 py-4">
-        <h3 className="font-display text-xl text-[#203c30] transition-colors group-hover:text-[#8b795e]">
+        <h3 className="font-display text-xl text-forest transition-colors group-hover:text-wood">
           {event.title}
         </h3>
       </div>

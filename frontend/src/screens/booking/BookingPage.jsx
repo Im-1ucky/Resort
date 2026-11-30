@@ -373,7 +373,7 @@ export default function BookingPage() {
               type="submit"
               disabled={loading}
               style={{ display: "block", visibility: "visible" }}
-              className="min-h-14 w-full cursor-pointer rounded-full bg-[#203c30] px-6 py-4 text-base font-semibold text-white hover:bg-[#162c22] disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-14 w-full cursor-pointer rounded-full bg-forest px-6 py-4 text-base font-semibold text-white hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Creating booking..." : "NEXT"}
             </button>

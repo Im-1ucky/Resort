@@ -76,12 +76,12 @@ export default function BookingBar({ placement = "hero" }) {
             damping: 30,
           },
         }}
-        className="grid w-full grid-cols-[2fr_1.5fr_42px] items-center gap-0 rounded-full bg-ivory px-3 py-2 text-[#382F27] shadow-xl"
+        className="grid w-full grid-cols-[2fr_1.5fr_42px] items-center gap-0 rounded-full bg-ivory px-3 py-2 text-coffee shadow-xl"
       >
         {/* Dates */}
         <motion.div
           layout
-          className="h-full min-w-0 border-r border-[#D8D0C4] pl-3"
+          className="h-full min-w-0 border-r border-border pl-3"
         >
           <DateRangePicker compact />
         </motion.div>
@@ -98,7 +98,7 @@ export default function BookingBar({ placement = "hero" }) {
         <button
           type="submit"
           aria-label="Check availability"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-[#382F27] text-[#F5F2EA] transition-colors hover:bg-[#241C17]"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-coffee text-ivory transition-colors hover:bg-coffee-dark"
         >
           <Search size={18} strokeWidth={2} />
         </button>

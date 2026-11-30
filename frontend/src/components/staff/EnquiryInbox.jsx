@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -224,7 +223,7 @@ export default function EnquiryInbox({ showRefresh = true }) {
           Loading enquiries...
         </div>
       ) : enquiries.length === 0 ? (
-        <div className="grid justify-items-center gap-3 border border-[#dedbd2] py-20 text-center">
+        <div className="grid justify-items-center gap-3 border border-border py-20 text-center">
           <Inbox size={30} className="text-sage" />
 
           <h3 className="font-display text-2xl text-forest">
@@ -239,14 +238,14 @@ export default function EnquiryInbox({ showRefresh = true }) {
         </div>
       ) : (
         <>
-          <div className="border-t border-[#dedbd2]">
+          <div className="border-t border-border">
             {enquiries.map((enquiry) => (
               <button
                 key={enquiry.id}
                 onClick={() =>
                   router.push(`/staff/enquiries/${enquiry.id}`)
                 }
-                className="flex w-full flex-col justify-between gap-2 border-b border-[#dedbd2] px-4 py-4 text-left transition hover:bg-white/70 sm:flex-row sm:items-center"
+                className="flex w-full flex-col justify-between gap-2 border-b border-border px-4 py-4 text-left transition hover:bg-white/70 sm:flex-row sm:items-center"
               >
                 <div className="flex min-w-0 flex-col items-start gap-1">
                   <strong className="text-sm text-coffee">
@@ -293,7 +292,7 @@ export default function EnquiryInbox({ showRefresh = true }) {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="grid size-9 place-items-center border border-[#dedbd2] bg-white text-forest disabled:opacity-30"
+                className="grid size-9 place-items-center border border-border bg-white text-forest disabled:opacity-30"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -314,7 +313,7 @@ export default function EnquiryInbox({ showRefresh = true }) {
                       className={`grid size-9 place-items-center border text-xs ${
                         page === item
                           ? "border-forest bg-forest text-white"
-                          : "border-[#dedbd2] bg-white text-coffee hover:bg-cream"
+                          : "border-border bg-white text-coffee hover:bg-cream"
                       }`}
                     >
                       {item}
@@ -325,7 +324,7 @@ export default function EnquiryInbox({ showRefresh = true }) {
               <button
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="grid size-9 place-items-center border border-[#dedbd2] bg-white text-forest disabled:opacity-30"
+                className="grid size-9 place-items-center border border-border bg-white text-forest disabled:opacity-30"
               >
                 <ChevronRight size={16} />
               </button>

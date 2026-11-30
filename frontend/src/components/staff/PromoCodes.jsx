@@ -44,7 +44,7 @@ function getPromoStatus(promo) {
 
 function Stat({ title, value, icon: Icon }) {
   return (
-    <div className="border border-[#e8e4db] bg-white p-5">
+    <div className="border border-border bg-white p-5">
       <div className="flex items-center justify-between">
         <span className="text-xs text-stone-500">{title}</span>
         <Icon size={18} className="text-wood" />
@@ -186,7 +186,7 @@ export default function PromoCodes() {
           <button
             onClick={loadPromos}
             disabled={loading}
-            className="grid size-10 place-items-center border border-[#dedbd2] text-forest hover:bg-white disabled:opacity-50"
+            className="grid size-10 place-items-center border border-border text-forest hover:bg-white disabled:opacity-50"
             title="Refresh"
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
@@ -228,7 +228,7 @@ export default function PromoCodes() {
       {showForm && (
         <form
           onSubmit={createPromo}
-          className="space-y-5 border border-[#e8e4db] bg-white p-5"
+          className="space-y-5 border border-border bg-white p-5"
         >
           <h3 className="font-display text-2xl text-forest">
             Create a promo code
@@ -339,7 +339,7 @@ export default function PromoCodes() {
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="border border-[#dedbd2] px-6 py-3 text-xs text-stone-600 hover:bg-ivory"
+              className="border border-border px-6 py-3 text-xs text-stone-600 hover:bg-ivory"
             >
               Cancel
             </button>
@@ -347,8 +347,8 @@ export default function PromoCodes() {
         </form>
       )}
 
-      <section className="border border-[#e8e4db] bg-white">
-        <div className="border-b border-[#eeeae2] p-5">
+      <section className="border border-border bg-white">
+        <div className="border-b border-border-subtle p-5">
           <h3 className="font-display text-2xl text-forest">
             All promo codes
           </h3>
@@ -368,7 +368,7 @@ export default function PromoCodes() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left">
-              <thead className="border-b border-[#eeeae2] bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
+              <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
                 <tr>
                   <th className="px-5 py-4">Code</th>
                   <th className="px-5 py-4">Discount</th>
@@ -391,7 +391,7 @@ export default function PromoCodes() {
                   return (
                     <tr
                       key={promo.id}
-                      className="border-b border-[#eeeae2] last:border-0"
+                      className="border-b border-border-subtle last:border-0"
                     >
                       <td className="px-5 py-4">
                         <p className="text-xs font-bold text-forest">
@@ -473,7 +473,7 @@ export default function PromoCodes() {
         .field {
           width: 100%;
           height: 44px;
-          border: 1px solid #dedbd2;
+          border: 1px solid var(--color-border);
           background: white;
           padding: 0 12px;
           font-size: 12px;
@@ -481,7 +481,7 @@ export default function PromoCodes() {
         }
 
         .field:focus {
-          border-color: #315443;
+          border-color: var(--color-forest-light);
         }
       `}</style>
     </div>

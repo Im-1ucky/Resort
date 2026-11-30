@@ -1,6 +1,5 @@
 Frontend
-1. Make colors even
+1. Make login to not just staff
 2. Create a svg favicon
 
-Database
-1. Remove unused properties
+Make SEO

@@ -25,7 +25,7 @@ export default function BookingRoute() {
 
   if (loading || !user || incompleteProfile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-cream text-[#332A23]">
+      <div className="flex min-h-screen items-center justify-center bg-cream text-coffee">
         Checking your profile...
       </div>
     );

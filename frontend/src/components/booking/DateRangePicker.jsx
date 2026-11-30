@@ -216,7 +216,7 @@ export default function DateRangePicker({
               zIndex: 9999,
               visibility: position.top ? "visible" : "hidden",
             }}
-            className="relative w-[min(340px,calc(100vw-32px))] rounded-xl border border-forest/10 bg-[#f7f4ed] p-5 text-forest shadow-2xl sm:w-[min(680px,calc(100vw-32px))] sm:p-6"
+            className="relative w-[min(340px,calc(100vw-32px))] rounded-xl border border-forest/10 bg-ivory p-5 text-forest shadow-2xl sm:w-[min(680px,calc(100vw-32px))] sm:p-6"
           >
             <DayPicker
               mode="range"

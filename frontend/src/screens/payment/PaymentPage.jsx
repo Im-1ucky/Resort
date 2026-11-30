@@ -243,7 +243,7 @@ function PaymentContent() {
 
           <a
             href="/"
-            className="mt-7 inline-flex items-center justify-center rounded-full bg-[#382F27] px-7 py-3 text-sm font-semibold !text-white transition-colors hover:bg-[#241C17]"
+            className="mt-7 inline-flex items-center justify-center rounded-full bg-coffee px-7 py-3 text-sm font-semibold !text-white transition-colors hover:bg-coffee-dark"
           >
             Back to home
           </a>
@@ -383,7 +383,7 @@ function PaymentContent() {
               type="submit"
               disabled={loading}
               style={{ display: "block", visibility: "visible" }}
-              className="block min-h-12 w-full rounded-full bg-[#203c30] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#162c22] disabled:cursor-not-allowed disabled:opacity-60"
+              className="block min-h-12 w-full rounded-full bg-forest px-6 py-4 text-sm font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Processing payment..." : "Pay Now"}
             </button>

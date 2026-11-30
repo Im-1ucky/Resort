@@ -48,7 +48,7 @@ function StaffGuard({ children }) {
   if (shouldRedirect) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 text-sm text-sage">
-        <span className="size-7 animate-spin rounded-full border-2 border-[#d9ded5] border-t-forest" />
+        <span className="size-7 animate-spin rounded-full border-2 border-border border-t-forest" />
         Loading workspace...
       </div>
     );

@@ -79,7 +79,7 @@ export default function GuestSelector({ compact = false }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-3 w-64 rounded-xl border border-forest/10 bg-[#F5F2EA] p-4 text-forest shadow-xl">
+        <div className="absolute right-0 top-full z-50 mt-3 w-64 rounded-xl border border-forest/10 bg-ivory p-4 text-forest shadow-xl">
           {[
             {
               label: "Adults",

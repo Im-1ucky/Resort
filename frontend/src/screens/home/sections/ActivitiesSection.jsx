@@ -16,7 +16,7 @@ export default function ActivitiesSection() {
     <section className="overflow-hidden bg-ivory pt-0 pb-16 sm:pb-20">
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-4 px-6 sm:px-12 lg:px-0">
-          <p className="text-[13px] font-semibold tracking-[0.22em] text-[#9a7658]">
+          <p className="text-[13px] font-semibold tracking-[0.22em] text-wood">
             EXPLORE THE ESCAPE
           </p>
 
@@ -58,7 +58,7 @@ export default function ActivitiesSection() {
           <div className="flex h-[420px] flex-col overflow-hidden rounded-sm bg-white sm:h-[460px] lg:h-[480px]">
             {selectedActivity && (
               <>
-                <div className="relative h-[45%] shrink-0 overflow-hidden bg-[#e9e4da]">
+                <div className="relative h-[45%] shrink-0 overflow-hidden bg-cream">
                   <img
                     src={selectedActivity.image}
                     alt={selectedActivity.title}

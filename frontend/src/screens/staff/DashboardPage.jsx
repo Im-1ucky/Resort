@@ -36,7 +36,7 @@ export default function StaffDashboardPage() {
 
   return (
     <main className="min-h-screen bg-ivory px-5 py-8 text-coffee sm:px-10 lg:px-20 lg:py-12">
-      <header className="flex flex-col justify-between gap-6 border-b border-[#dedbd2] pb-8 sm:flex-row sm:items-center">
+      <header className="flex flex-col justify-between gap-6 border-b border-border pb-8 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
           <button
             onClick={() => router.push("/")}
@@ -62,7 +62,7 @@ export default function StaffDashboardPage() {
 
       <div className="mx-auto w-full max-w-[1500px]">
         {tabs.length > 1 && (
-          <div className="mt-6 flex flex-wrap gap-2 border-b border-[#dedbd2] pb-4">
+          <div className="mt-6 flex flex-wrap gap-2 border-b border-border pb-4">
             {tabs.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -71,7 +71,7 @@ export default function StaffDashboardPage() {
                 className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold transition ${
                   activeTab === id
                     ? "bg-forest text-white"
-                    : "border border-[#dedbd2] bg-white text-coffee hover:bg-ivory"
+                    : "border border-border bg-white text-coffee hover:bg-ivory"
                 }`}
               >
                 <Icon size={15} />

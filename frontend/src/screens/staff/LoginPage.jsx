@@ -86,7 +86,7 @@ export default function StaffLoginPage() {
 
   return (
     <main className="grid min-h-screen place-items-center bg-ivory p-6">
-      <section className="w-full max-w-[440px] border border-[#e8e4db] bg-white p-8 shadow-xl sm:p-12">
+      <section className="w-full max-w-[440px] border border-border bg-white p-8 shadow-xl sm:p-12">
         {mode === "forgot" ? (
           <>
             <button
@@ -116,7 +116,7 @@ export default function StaffLoginPage() {
                 Email address
               </label>
 
-              <div className="flex min-h-12 items-center gap-3 border border-[#e5e2da] px-3 focus-within:border-forest">
+              <div className="flex min-h-12 items-center gap-3 border border-border px-3 focus-within:border-forest">
                 <Mail size={18} className="shrink-0 text-stone-400" />
                 <input
                   id="reset-email"
@@ -171,7 +171,7 @@ export default function StaffLoginPage() {
                 Email address
               </label>
 
-              <div className="flex min-h-12 items-center gap-3 border border-[#e5e2da] px-3 focus-within:border-forest">
+              <div className="flex min-h-12 items-center gap-3 border border-border px-3 focus-within:border-forest">
                 <Mail size={18} className="shrink-0 text-stone-400" />
 
                 <input
@@ -202,7 +202,7 @@ export default function StaffLoginPage() {
                 </button>
               </div>
 
-              <div className="flex min-h-12 items-center gap-3 border border-[#e5e2da] px-3 focus-within:border-forest">
+              <div className="flex min-h-12 items-center gap-3 border border-border px-3 focus-within:border-forest">
                 <LockKeyhole size={18} className="shrink-0 text-stone-400" />
 
                 <input

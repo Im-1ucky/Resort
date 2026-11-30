@@ -112,10 +112,10 @@ const amenityIcons = {
 };
 
 const inputClass =
-  "h-10 w-full min-w-0 rounded-lg border border-[#e3d9ca] bg-white px-2.5 text-[13px] text-[#263b30] outline-none transition focus:border-[#263b30] focus:ring-1 focus:ring-[#263b30]/10";
+  "h-10 w-full min-w-0 rounded-lg border border-border bg-white px-2.5 text-[13px] text-forest outline-none transition focus:border-forest focus:ring-1 focus:ring-forest/10";
 
 const labelClass =
-  "mb-1 block text-[9px] font-medium uppercase tracking-wider text-[#8b8578]";
+  "mb-1 block text-[9px] font-medium uppercase tracking-wider text-muted-light";
 
 //Full-screen image lightbox
 
@@ -516,7 +516,7 @@ export default function ExpandedRoomCard({ room, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={getDisplayName(room)}
-        className="relative flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-[#f5f2eb] shadow-2xl sm:max-h-[90vh]"
+        className="relative flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-ivory shadow-2xl sm:max-h-[90vh]"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Close room details */}
@@ -530,7 +530,7 @@ export default function ExpandedRoomCard({ room, onClose }) {
         </button>
 
         {/* Image gallery */}
-        <div className="relative h-32 w-full flex-none overflow-hidden bg-[#dedbd2] sm:h-64 lg:h-[300px]">
+        <div className="relative h-32 w-full flex-none overflow-hidden bg-border sm:h-64 lg:h-[300px]">
           <div
             ref={galleryRef}
             className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
@@ -578,7 +578,7 @@ export default function ExpandedRoomCard({ room, onClose }) {
                 </div>
               ))
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-[#777]">
+              <div className="flex h-full w-full items-center justify-center text-sm text-muted">
                 Room image unavailable
               </div>
             )}
@@ -610,28 +610,28 @@ export default function ExpandedRoomCard({ room, onClose }) {
 
             {/* Room information */}
             <div>
-              <h2 className="font-display text-2xl text-[#203c30] sm:text-4xl">
+              <h2 className="font-display text-2xl text-forest sm:text-4xl">
                 {getDisplayName(room)}
               </h2>
 
               {/* Capacity and area */}
-              <div className="mt-3 grid grid-cols-2 gap-3 border-y border-[#d8d2c5] py-3 sm:mt-4 sm:gap-4">
+              <div className="mt-3 grid grid-cols-2 gap-3 border-y border-border py-3 sm:mt-4 sm:gap-4">
                 <div>
-                  <p className="text-[9px] uppercase tracking-widest text-[#858176] sm:text-[10px]">
+                  <p className="text-[9px] uppercase tracking-widest text-muted-light sm:text-[10px]">
                     Maximum guests
                   </p>
 
-                  <p className="mt-1 text-sm text-[#203c30] sm:text-base">
+                  <p className="mt-1 text-sm text-forest sm:text-base">
                     Up to {maxGuests} guests
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-[9px] uppercase tracking-widest text-[#858176] sm:text-[10px]">
+                  <p className="text-[9px] uppercase tracking-widest text-muted-light sm:text-[10px]">
                     Room area
                   </p>
 
-                  <p className="mt-1 text-sm text-[#203c30] sm:text-base">
+                  <p className="mt-1 text-sm text-forest sm:text-base">
                     {room.area
                       ? `${room.area} sq. ft.`
                       : "—"}
@@ -659,12 +659,12 @@ export default function ExpandedRoomCard({ room, onClose }) {
                       return (
                         <div
                           key={`${name}-${index}`}
-                          className="group inline-flex items-center gap-2 rounded-full border border-[#d9dfd3] bg-[#e9eee5] px-3 py-2 text-xs text-[#354c3d] transition-all duration-200 hover:border-[#263b30] hover:bg-[#263b30] hover:text-[#f5f2eb]"
+                          className="group inline-flex items-center gap-2 rounded-full border border-surface bg-cream px-3 py-2 text-xs text-forest-light transition-all duration-200 hover:border-forest hover:bg-forest hover:text-ivory"
                         >
                           <Icon
                             size={15}
                             strokeWidth={1.8}
-                            className="shrink-0 text-[#8b795e] transition-colors group-hover:text-[#d8c5a3]"
+                            className="shrink-0 text-wood transition-colors group-hover:text-sand"
                           />
 
                           <span className="font-medium">
@@ -705,14 +705,14 @@ export default function ExpandedRoomCard({ room, onClose }) {
                     placeholder="Enter promo code"
                     maxLength={30}
                     disabled={promoLoading}
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-[#d9dfd3] bg-white px-3 text-xs text-[#263b30] uppercase outline-none transition placeholder:normal-case placeholder:text-[#999487] focus:border-[#263b30] focus:ring-1 focus:ring-[#263b30]/10 disabled:opacity-60"
+                    className="h-10 min-w-0 flex-1 rounded-lg border border-surface bg-white px-3 text-xs text-forest uppercase outline-none transition placeholder:normal-case placeholder:text-muted-light focus:border-forest focus:ring-1 focus:ring-forest/10 disabled:opacity-60"
                   />
 
                   {appliedPromo ? (
                     <button
                       type="button"
                       onClick={removePromo}
-                      className="h-10 rounded-lg border border-[#d9dfd3] px-3 text-xs font-semibold text-[#354c3d] transition hover:bg-[#e9eee5]"
+                      className="h-10 rounded-lg border border-surface px-3 text-xs font-semibold text-forest-light transition hover:bg-cream"
                     >
                       Remove
                     </button>
@@ -721,7 +721,7 @@ export default function ExpandedRoomCard({ room, onClose }) {
                       type="button"
                       onClick={handleApplyPromo}
                       disabled={promoLoading || !promoCode.trim()}
-                      className="h-10 rounded-lg bg-[#263b30] px-4 text-xs font-semibold text-white transition hover:bg-[#354d3e] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="h-10 rounded-lg bg-forest px-4 text-xs font-semibold text-white transition hover:bg-forest-light disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {promoLoading ? "Applying..." : "Apply"}
                     </button>
@@ -743,7 +743,7 @@ export default function ExpandedRoomCard({ room, onClose }) {
             </div>
 
             {/* Booking and pricing panel */}
-            <aside className="h-fit rounded-xl border border-[#ded8cb] bg-white p-4 sm:p-[18px]">
+            <aside className="h-fit rounded-xl border border-border bg-white p-4 sm:p-[18px]">
 
               {/* Date and guest selectors: desktop only */}
               <div className="hidden md:block">
@@ -835,8 +835,8 @@ export default function ExpandedRoomCard({ room, onClose }) {
               </div>
 
               {/* Price breakdown */}
-              <div className="border-t border-[#e5e0d6] pt-3 md:mt-4">
-                <div className="space-y-2.5 text-sm text-[#77746b]">
+              <div className="border-t border-border-subtle pt-3 md:mt-4">
+                <div className="space-y-2.5 text-sm text-muted">
                   <div className="flex justify-between">
                     <span>Room price</span>
                     <span>{formatPrice(baseTotal)}</span>
@@ -848,20 +848,20 @@ export default function ExpandedRoomCard({ room, onClose }) {
                   </div>
 
                   {appliedPromo && (
-                    <div className="flex justify-between font-medium text-[#28764b]">
+                    <div className="flex justify-between font-medium text-forest">
                       <span>Promo discount ({appliedPromo.code})</span>
                       <span>−{formatPrice(appliedPromo.discount)}</span>
                     </div>
                   )}
 
-                  <div className="border-t border-[#e5e0d6] pt-3">
+                  <div className="border-t border-border-subtle pt-3">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-semibold text-forest">
                           Total
                         </p>
 
-                        <p className="mt-0.5 text-xs text-[#89867c]">
+                        <p className="mt-0.5 text-xs text-muted-light">
                           {nights}{" "}
                           {nights === 1 ? "night" : "nights"}
                         </p>
@@ -879,7 +879,7 @@ export default function ExpandedRoomCard({ room, onClose }) {
               <button
                 type="button"
                 onClick={handleBook}
-                className="mt-4 h-11 w-full rounded-lg bg-forest px-5 text-sm font-medium uppercase tracking-widest text-white transition hover:bg-[#2e5141]"
+                className="mt-4 h-11 w-full rounded-lg bg-forest px-5 text-sm font-medium uppercase tracking-widest text-white transition hover:bg-forest-light"
               >
                 Book Now
               </button>

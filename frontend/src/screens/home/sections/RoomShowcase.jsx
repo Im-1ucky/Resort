@@ -150,15 +150,15 @@ export default function RoomShowcase() {
     : null;
 
   return (
-    <section className="overflow-hidden bg-[#f5f2eb] pt-1 pb-8 sm:pt-4 sm:pb-10">
+    <section className="overflow-hidden bg-ivory pt-1 pb-8 sm:pt-4 sm:pb-10">
       <div className="mx-auto max-w-[1600px]">
         {/* Heading */}
         <div className="mb-4 px-6 sm:px-12 lg:px-0">
-          <p className="text-[13px] font-semibold tracking-[0.22em] text-[#9a7658]">
+          <p className="text-[13px] font-semibold tracking-[0.22em] text-wood">
             STAY WITH US
           </p>
 
-          <h2 className="mt-3 whitespace-nowrap font-display text-3xl leading-tight text-[#263b30] sm:text-4xl lg:text-5xl">
+          <h2 className="mt-3 whitespace-nowrap font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-5xl">
             Find your place{" "}
             <span className="italic">in the hills.</span>
           </h2>
@@ -166,7 +166,7 @@ export default function RoomShowcase() {
 
         {/* Loading */}
         {loading && (
-          <p className="px-6 py-16 text-center text-sm text-[#71695f]">
+          <p className="px-6 py-16 text-center text-sm text-muted">
             Discovering our rooms...
           </p>
         )}
@@ -180,7 +180,7 @@ export default function RoomShowcase() {
 
         {/* Empty state */}
         {!loading && !error && rooms.length === 0 && (
-          <p className="px-6 py-16 text-center text-sm text-[#71695f]">
+          <p className="px-6 py-16 text-center text-sm text-muted">
             No accommodation is currently available.
           </p>
         )}

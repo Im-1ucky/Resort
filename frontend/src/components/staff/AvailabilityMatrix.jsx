@@ -155,9 +155,9 @@ export default function AvailabilityMatrix() {
       </div>
 
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#e8e4db] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 border border-[#dedbd2] px-3 py-2 text-xs font-semibold text-coffee">
+          <div className="flex items-center gap-2 border border-border px-3 py-2 text-xs font-semibold text-coffee">
             <Calendar size={15} className="text-forest" />
             <span>
               {dates.length > 0
@@ -169,7 +169,7 @@ export default function AvailabilityMatrix() {
           <button
             type="button"
             onClick={() => setStartDate((d) => addDays(d, -7))}
-            className="flex items-center gap-1 border border-[#dedbd2] px-3 py-2 text-xs text-coffee transition hover:bg-ivory"
+            className="flex items-center gap-1 border border-border px-3 py-2 text-xs text-coffee transition hover:bg-ivory"
           >
             <ChevronLeft size={14} />
             Previous Week
@@ -178,7 +178,7 @@ export default function AvailabilityMatrix() {
           <button
             type="button"
             onClick={() => setStartDate(getTodayIst())}
-            className="border border-[#dedbd2] px-3 py-2 text-xs text-coffee transition hover:bg-ivory"
+            className="border border-border px-3 py-2 text-xs text-coffee transition hover:bg-ivory"
           >
             Today
           </button>
@@ -186,7 +186,7 @@ export default function AvailabilityMatrix() {
           <button
             type="button"
             onClick={() => setStartDate((d) => addDays(d, 7))}
-            className="flex items-center gap-1 border border-[#dedbd2] px-3 py-2 text-xs text-coffee transition hover:bg-ivory"
+            className="flex items-center gap-1 border border-border px-3 py-2 text-xs text-coffee transition hover:bg-ivory"
           >
             Next Week
             <ChevronRight size={14} />
@@ -197,7 +197,7 @@ export default function AvailabilityMatrix() {
             value={startDate}
             onChange={(e) => e.target.value && setStartDate(e.target.value)}
             aria-label="Jump to start date"
-            className="border border-[#dedbd2] px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+            className="border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
           />
         </div>
 
@@ -206,7 +206,7 @@ export default function AvailabilityMatrix() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
-            className="border border-[#dedbd2] bg-white px-3 py-2 text-xs outline-none focus:border-forest"
+            className="border border-border bg-white px-3 py-2 text-xs outline-none focus:border-forest"
           >
             <option value="ALL">All Statuses</option>
             <option value="AVAILABLE">Has Available</option>
@@ -218,7 +218,7 @@ export default function AvailabilityMatrix() {
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Filter by room category"
-            className="border border-[#dedbd2] bg-white px-3 py-2 text-xs outline-none focus:border-forest"
+            className="border border-border bg-white px-3 py-2 text-xs outline-none focus:border-forest"
           >
             <option value="ALL">All Categories</option>
             {(matrix?.categories || []).map((cat) => (
@@ -234,7 +234,7 @@ export default function AvailabilityMatrix() {
             disabled={loading}
             title="Refresh matrix"
             aria-label="Refresh availability matrix"
-            className="grid size-9 place-items-center border border-[#dedbd2] text-coffee transition hover:bg-ivory disabled:opacity-50"
+            className="grid size-9 place-items-center border border-border text-coffee transition hover:bg-ivory disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
           </button>
@@ -248,7 +248,7 @@ export default function AvailabilityMatrix() {
       )}
 
       {/* Matrix Grid */}
-      <div className="overflow-x-auto border border-[#e8e4db] bg-white">
+      <div className="overflow-x-auto border border-border bg-white">
         {loading ? (
           <p className="py-16 text-center text-xs text-stone-400">
             Loading room availability...
@@ -260,7 +260,7 @@ export default function AvailabilityMatrix() {
         ) : (
           <table className="w-full min-w-[820px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#dedbd2] bg-ivory/80 text-xs font-semibold text-coffee">
+              <tr className="border-b border-border bg-ivory/80 text-xs font-semibold text-coffee">
                 <th className="w-40 px-5 py-3.5">Room</th>
                 {dates.map((dateStr) => (
                   <th key={dateStr} className="px-2 py-3.5 text-center">
@@ -297,10 +297,10 @@ export default function AvailabilityMatrix() {
           onClick={() => setSelectedSlot(null)}
         >
           <div
-            className="w-full max-w-md border border-[#dedbd2] bg-white p-6 shadow-2xl"
+            className="w-full max-w-md border border-border bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-[#eeeae2] pb-4">
+            <div className="flex items-start justify-between border-b border-border-subtle pb-4">
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-stone-400">
                   {selectedSlot.categoryName}
@@ -338,7 +338,7 @@ export default function AvailabilityMatrix() {
                 Booking Details
               </p>
 
-              <div className="flex items-center justify-between border-b border-[#f4f1ea] pb-2">
+              <div className="flex items-center justify-between border-b border-ivory pb-2">
                 <span className="flex items-center gap-2 text-stone-500">
                   <Hash size={13} /> Booking ID
                 </span>
@@ -347,14 +347,14 @@ export default function AvailabilityMatrix() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between border-b border-[#f4f1ea] pb-2">
+              <div className="flex items-center justify-between border-b border-ivory pb-2">
                 <span className="text-stone-500">Guest</span>
                 <span className="font-semibold text-coffee">
                   {selectedSlot.booking.guestName}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between border-b border-[#f4f1ea] pb-2">
+              <div className="flex items-center justify-between border-b border-ivory pb-2">
                 <span className="flex items-center gap-2 text-stone-500">
                   <Mail size={13} /> Email
                 </span>
@@ -363,7 +363,7 @@ export default function AvailabilityMatrix() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between border-b border-[#f4f1ea] pb-2">
+              <div className="flex items-center justify-between border-b border-ivory pb-2">
                 <span className="flex items-center gap-2 text-stone-500">
                   <Phone size={13} /> Phone
                 </span>
@@ -372,7 +372,7 @@ export default function AvailabilityMatrix() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between border-b border-[#f4f1ea] pb-2">
+              <div className="flex items-center justify-between border-b border-ivory pb-2">
                 <span className="flex items-center gap-2 text-stone-500">
                   <Calendar size={13} /> Dates
                 </span>
@@ -396,7 +396,7 @@ export default function AvailabilityMatrix() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between border-b border-[#f4f1ea] pb-2">
+              <div className="flex items-center justify-between border-b border-ivory pb-2">
                 <span className="flex items-center gap-2 text-stone-500">
                   <Users size={13} /> Guests
                 </span>
@@ -406,7 +406,7 @@ export default function AvailabilityMatrix() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between border-b border-[#f4f1ea] pb-2">
+              <div className="flex items-center justify-between border-b border-ivory pb-2">
                 <span className="flex items-center gap-2 text-stone-500">
                   <IndianRupee size={13} /> Total Amount
                 </span>
@@ -452,7 +452,7 @@ export default function AvailabilityMatrix() {
 function CategorySection({ category, colSpan, onSelectSlot }) {
   return (
     <>
-      <tr className="border-y border-[#e8e4db] bg-cream/60">
+      <tr className="border-y border-border bg-cream/60">
         <td
           colSpan={colSpan}
           className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-widest text-wood"
@@ -464,7 +464,7 @@ function CategorySection({ category, colSpan, onSelectSlot }) {
       {category.rooms.map((room) => (
         <tr
           key={room.id}
-          className="border-b border-[#eeeae2] last:border-0 hover:bg-ivory/40"
+          className="border-b border-border-subtle last:border-0 hover:bg-ivory/40"
         >
           <td className="px-5 py-3 text-xs font-semibold text-coffee">
             {room.roomNumber}
