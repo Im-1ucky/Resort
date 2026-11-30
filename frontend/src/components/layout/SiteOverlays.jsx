@@ -8,7 +8,7 @@ export default function SiteOverlays() {
   const pathname = usePathname();
 
   if (
-    pathname === "/staff/login" ||
+    pathname === "/login" ||
     pathname === "/complete-profile" ||
     pathname === "/my-bookings" ||
     pathname === "/booking" ||

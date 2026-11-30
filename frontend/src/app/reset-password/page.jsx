@@ -39,7 +39,7 @@ function ResetPasswordForm() {
       });
 
       setSuccess(data.message);
-      setTimeout(() => router.replace("/staff/login"), 1500);
+      setTimeout(() => router.replace("/login"), 1500);
     } catch (err) {
       setError(err.message || "Unable to reset password.");
     } finally {

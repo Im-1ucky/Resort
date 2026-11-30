@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiFetch } from "@/services/api";
 import {
@@ -13,7 +13,7 @@ import {
 export default function BookingPage() {
   const params = useSearchParams();
   const router = useRouter();
-  const { user } = useStaffAuth();
+  const { user } = useAuth();
 
   const roomTypeId =
     params.get("roomTypeId") || params.get("id") || "";

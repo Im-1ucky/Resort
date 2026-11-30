@@ -433,9 +433,8 @@ router.get(
     }
 
     try {
-      const [roomTypes, bookings, blackouts] = await Promise.all([
+      const [roomTypes, minRates, bookings, blackouts] = await Promise.all([
         prisma.roomType.findMany({
-          orderBy: { name: "asc" },
           include: {
             rooms: {
               where: { isRetired: false },
@@ -448,7 +447,15 @@ router.get(
             },
           },
         }),
-
+        prisma.dailyRate.groupBy({
+          by: ["roomTypeId"],
+          where: {
+            ratePlan: {
+              is: { name: "STANDARD" },
+            },
+          },
+          _min: { price: true },
+        }),
         prisma.booking.findMany({
           where: {
             checkIn: { lt: rangeEnd },
@@ -481,7 +488,6 @@ router.get(
             },
           },
         }),
-
         prisma.blackoutDate.findMany({
           where: {
             date: { gte: rangeStart, lt: rangeEnd },
@@ -491,7 +497,16 @@ router.get(
             roomTypeId: true,
           },
         }),
-      ]);
+      ])
+      const priceByTypeId = new Map(
+        minRates.map((r) => [r.roomTypeId, Number(r._min.price ?? Infinity)])
+      )
+      roomTypes.sort((a, b) => {
+        const priceA = priceByTypeId.get(a.id) ?? Infinity;
+        const priceB = priceByTypeId.get(b.id) ?? Infinity;
+        if (priceA !== priceB) return priceA - priceB;
+        return a.name.localeCompare(b.name);
+      });
 
       // Map roomId -> list of overlapping active bookings
       const bookingsByRoom = new Map();
@@ -582,7 +597,7 @@ router.get(
       console.error("Availability matrix failed:", error);
       return res.status(500).json({
         success: false,
-        message: "Unable to load availability matrix",
+        message: "Unable to load availability calender",
       });
     }
   }

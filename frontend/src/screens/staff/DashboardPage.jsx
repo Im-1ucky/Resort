@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, CalendarRange, TrendingUp, Inbox } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 import EnquiryInbox from "@/components/staff/EnquiryInbox";
 import AvailabilityMatrix from "@/components/staff/AvailabilityMatrix";
 import SalesAnalytics from "@/components/staff/SalesAnalytics";
 
 export default function StaffDashboardPage() {
-  const { user } = useStaffAuth();
+  const { user } = useAuth();
   const router = useRouter();
   const role = user?.role?.toUpperCase();
 
@@ -28,7 +28,7 @@ export default function StaffDashboardPage() {
   if (role === "RESERVATIONS" || role === "GM") {
     tabs.push({
       id: "matrix",
-      label: "Availability Matrix",
+      label: "Availability Calender",
       icon: CalendarRange,
     });
   }

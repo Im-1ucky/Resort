@@ -13,7 +13,7 @@ import { apiFetch } from "@/services/api";
 
 const StaffAuthContext = createContext(null);
 
-export function StaffAuthProvider({ children }) {
+export function AuthProvider({ children }) {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -104,12 +104,12 @@ export function StaffAuthProvider({ children }) {
   );
 }
 
-export function useStaffAuth() {
+export function useAuth() {
   const context = useContext(StaffAuthContext);
 
   if (!context) {
     throw new Error(
-      "useStaffAuth must be used inside StaffAuthProvider"
+      "useAuth must be used inside AuthProvider"
     );
   }
 

@@ -3,10 +3,10 @@
 import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import BookingPage from "@/screens/booking/BookingPage";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 
 export default function BookingRoute() {
-  const { user, loading } = useStaffAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   const incompleteProfile =
@@ -17,7 +17,7 @@ export default function BookingRoute() {
     if (loading) return;
 
     if (!user) {
-      router.replace("/staff/login");
+      router.replace("/login");
     } else if (incompleteProfile) {
       router.replace("/complete-profile");
     }

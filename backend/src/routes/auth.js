@@ -352,7 +352,7 @@ router.post("/forgot-password", forgotPasswordLimiter, async (req, res) => {
       ]);
 
       const clientUrl = (process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
-      const resetUrl = `${clientUrl}/staff/reset-password?token=${rawToken}`;
+      const resetUrl = `${clientUrl}/reset-password?token=${rawToken}`;
 
       if (process.env.NODE_ENV !== "production") {
         console.log(`[Password Reset] ${user.email}: ${resetUrl}`);

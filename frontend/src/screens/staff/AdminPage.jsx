@@ -24,7 +24,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { apiFetch } from "@/services/api";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 import EnquiryInbox from "@/components/staff/EnquiryInbox";
 import PromoCodes from "@/components/staff/PromoCodes";
 import AvailabilityMatrix from "@/components/staff/AvailabilityMatrix";
@@ -33,7 +33,7 @@ import SalesAnalytics from "@/components/staff/SalesAnalytics";
 const navigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "sales", label: "Sales", icon: TrendingUp },
-  { id: "matrix", label: "Availability matrix", icon: CalendarRange },
+  { id: "matrix", label: "Availability Calender", icon: CalendarRange },
   { id: "inventory", label: "Room inventory", icon: BedDouble },
   { id: "enquiries", label: "Enquiries", icon: Inbox },
   { id: "promos", label: "Promo codes", icon: TicketPercent },
@@ -100,7 +100,7 @@ function StatCard({ title, value, detail, icon: Icon }) {
 }
 
 export default function AdminDashboardPage() {
-  const { user, loading: authLoading, logout } = useStaffAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const router = useRouter();
 
   const [activeSection, setActiveSection] = useState("overview");
@@ -172,7 +172,7 @@ export default function AdminDashboardPage() {
     if (authLoading) return;
 
     if (!user) {
-      router.replace("/staff/login");
+      router.replace("/login");
     } else if (user.role !== "ADMIN") {
       router.replace("/staff/dashboard");
     }

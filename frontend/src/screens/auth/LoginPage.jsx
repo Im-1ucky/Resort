@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 import { apiFetch } from "@/services/api";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 
 export default function StaffLoginPage() {
-  const { login, register } = useStaffAuth();
+  const { login, register } = useAuth();
   const router = useRouter();
 
   const [mode, setMode] = useState("login"); // "login" | "forgot"

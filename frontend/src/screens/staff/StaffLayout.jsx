@@ -2,22 +2,22 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 
 function StaffGuard({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading } = useStaffAuth();
+  const { user, loading } = useAuth();
 
   const isPublicPage =
-    pathname === "/staff/login" || pathname === "/staff/reset-password";
+    pathname === "/login" || pathname === "/reset-password";
   const role = user?.role?.toUpperCase();
 
   useEffect(() => {
     if (loading) return;
 
     if (!user) {
-      if (!isPublicPage) router.replace("/staff/login");
+      if (!isPublicPage) router.replace("/login");
       return;
     }
 

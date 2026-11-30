@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 import { UserRound, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 export default function Navbar() {
 
   const pathname = usePathname();
-  const { user, loading, logout } = useStaffAuth();
+  const { user, loading, logout } = useAuth();
 
   async function handleLogout() {
     try {
@@ -19,7 +19,7 @@ export default function Navbar() {
   }
 
   const hiddenRoutes = [
-    "/staff/login",
+    "/login",
     "/complete-profile",
     "/booking",
     "/payment",
@@ -34,7 +34,7 @@ export default function Navbar() {
   const role = user?.role?.toUpperCase();
 
   const href = !user
-    ? "/staff/login"
+    ? "/login"
     : role === "GUEST"
       ? "/my-bookings"
       : role === "ADMIN"

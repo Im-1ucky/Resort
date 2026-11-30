@@ -3,13 +3,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 import { apiFetch } from "@/services/api";
 import { UserRound, Phone } from "lucide-react";
 
 export default function CompleteProfilePage() {
   const router = useRouter();
-  const { user, loading, refreshUser } = useStaffAuth();
+  const { user, loading, refreshUser } = useAuth();
 
   const [name, setName] = useState("");
   const [countryCode, setCountryCode] = useState("+91");
@@ -19,7 +19,7 @@ export default function CompleteProfilePage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace("/staff/login");
+      router.replace("/login");
     }
 
     if (!loading && user && user.role !== "GUEST") {

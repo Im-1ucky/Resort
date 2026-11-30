@@ -1,7 +1,7 @@
 import "./globals.css";
 import { BookingProvider } from "@/contexts/BookingProvider";
 import SiteOverlays from "@/components/layout/SiteOverlays";
-import { StaffAuthProvider } from "@/contexts/StaffAuthProvider";
+import { AuthProvider } from "@/contexts/AuthProvider";
 
 export const metadata = {
   title: "The Estate",
@@ -25,9 +25,9 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <BookingProvider>
-          <StaffAuthProvider>
+          <AuthProvider>
             {children}
-          </StaffAuthProvider>
+          </AuthProvider>
           <SiteOverlays />
         </BookingProvider>
       </body>

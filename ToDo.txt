@@ -1,5 +1,4 @@
 Frontend
-1. Make login to not just staff
-2. Create a svg favicon
+1. Create a svg favicon
 
 Make SEO

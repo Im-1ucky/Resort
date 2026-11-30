@@ -14,7 +14,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { apiFetch } from "@/services/api";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 
 const statusLabels = {
   NEW: "Pending",
@@ -39,7 +39,7 @@ function formatDate(date) {
 export default function EnquiryDetailPage() {
   const { id } = useParams();
   const router = useRouter();
-  const user = useStaffAuth();
+  const user = useAuth();
 
   const [enquiry, setEnquiry] = useState(null);
   const [loading, setLoading] = useState(true);

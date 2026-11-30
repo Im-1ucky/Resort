@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/services/api";
-import { useStaffAuth } from "@/contexts/StaffAuthProvider";
+import { useAuth } from "@/contexts/AuthProvider";
 import {
   CalendarDays,
   Clock3,
@@ -331,7 +331,7 @@ export default function MyBookingsPage() {
   const {
     user,
     loading: authLoading,
-  } = useStaffAuth();
+  } = useAuth();
 
   const [bookings, setBookings] = useState([]);
   const [activeTab, setActiveTab] = useState("upcoming");
@@ -342,7 +342,7 @@ export default function MyBookingsPage() {
     if (authLoading) return;
 
     if (!user) {
-      router.replace("/staff/login");
+      router.replace("/login");
       return;
     }
 
