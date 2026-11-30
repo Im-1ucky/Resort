@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthProvider";
 import { apiFetch } from "@/services/api";
@@ -156,6 +157,13 @@ export default function StaffLoginPage() {
           </>
         ) : (
           <>
+            <Link
+              href="/"
+              className="mb-4 inline-flex items-center gap-2 text-xs text-stone-500 transition hover:text-forest"
+            >
+              <ArrowLeft size={15} /> Back to home
+            </Link>
+
             <div className="mb-5 mt-0">
               <h1 className="mt-3 font-display text-5xl text-forest">
                 Welcome
