@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 
+import prisma from "./src/lib/prisma.js";
 import availabilityRoutes from "./src/routes/availability.js";
 import bookingRoutes from "./src/routes/bookings.js";
 import rateRoutes from "./src/routes/rates.js";
@@ -19,6 +20,7 @@ import analyticsRoutes from "./src/routes/analytics.js";
 import guestAccessRoutes from "./src/routes/guestAccess.js";
 import { expirePendingBookings } from "./src/services/bookingExpiry.js";
 import staffRoutes from "./src/routes/staff.js";
+import settingsRoutes from "./src/routes/settings.js";
 
 dotenv.config();
 
@@ -45,6 +47,14 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+// Health check
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Resort API is running!",
+  });
+});
+
 // API routes
 app.use("/api/availability", availabilityRoutes);
 app.use("/api/bookings", bookingRoutes);
@@ -61,6 +71,7 @@ app.use("/api/enquiries", enquiryInboxRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/guest", guestAccessRoutes);
 app.use("/api/staff", staffRoutes);
+app.use("/api/settings", settingsRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {
@@ -79,29 +90,32 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Health check
-app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Resort API is running!",
-  });
-});
-
-// Expire pending bookings every 60 seconds.
-setInterval(async () => {
-  try {
-    await expirePendingBookings();
-  } catch (error) {
-    console.error("Booking expiry job failed:", error);
-  }
-}, 60_000);
-
-// Run once when the server starts.
+// Expire stale pending holds once on startup without keeping serverless containers awake
 expirePendingBookings().catch((error) => {
   console.error("Initial booking expiry failed:", error);
 });
 
+if (process.env.ENABLE_EXPIRY_CRON === "true") {
+  setInterval(async () => {
+    try {
+      await expirePendingBookings();
+    } catch (error) {
+      console.error("Booking expiry job failed:", error);
+    }
+  }, 60_000);
+}
+
 // Start server
-app.listen(PORT, () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
+
+const shutdown = () => {
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+};
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

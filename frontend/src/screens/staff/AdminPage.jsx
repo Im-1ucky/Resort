@@ -29,6 +29,7 @@ import EnquiryInbox from "@/components/staff/EnquiryInbox";
 import PromoCodes from "@/components/staff/PromoCodes";
 import AvailabilityMatrix from "@/components/staff/AvailabilityMatrix";
 import SalesAnalytics from "@/components/staff/SalesAnalytics";
+import { useSiteConfig } from "@/contexts/SiteConfigProvider";
 
 const navigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -103,19 +104,54 @@ export default function AdminDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const router = useRouter();
 
+  const { resortName, updateResortName } = useSiteConfig();
+  const [brandName, setBrandName] = useState(resortName);
+  const [savingBrand, setSavingBrand] = useState(false);
+  const [brandMessage, setBrandMessage] = useState({ type: "", text: "" });
+
+  useEffect(() => {
+    setBrandName(resortName);
+  }, [resortName]);
+
+  async function saveResortName(event) {
+    event.preventDefault();
+    const trimmed = brandName.trim();
+    if (!trimmed) return;
+
+    setSavingBrand(true);
+    setBrandMessage({ type: "", text: "" });
+
+    try {
+      await updateResortName(trimmed);
+      setBrandMessage({
+        type: "success",
+        text: `Resort name updated to "${trimmed}".`,
+      });
+    } catch (err) {
+      setBrandMessage({
+        type: "error",
+        text: err.message || "Failed to update resort name.",
+      });
+    } finally {
+      setSavingBrand(false);
+    }
+  }
+
   const [activeSection, setActiveSection] = useState("overview");
   const [dashboard, setDashboard] = useState(null);
   const [roomTypes, setRoomTypes] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [categoryEdits, setCategoryEdits] = useState({});
+  const [savingCategoryId, setSavingCategoryId] = useState(null);
 
   const [roomCount, setRoomCount] = useState("1");
   const [roomTypeId, setRoomTypeId] = useState("");
   const [savingRoom, setSavingRoom] = useState(false);
-  const [guestValues, setGuestValues] = useState({});
-  const [physicalValues, setPhysicalValues] = useState({});
+  const [guestValues] = useState({});
+  const [physicalValues] = useState({});
 
-  const [roomTypeValues, setRoomTypeValues] = useState({});
+  const [roomTypeValues] = useState({});
   const [newRoomType, setNewRoomType] = useState({
     name: "",
     roomPrefix: "",
@@ -126,33 +162,41 @@ export default function AdminDashboardPage() {
   });
   const [savingRoomType, setSavingRoomType] = useState(false);
 
-  const [staffList, setStaffList] = useState([]);
-    const [staffEdits, setStaffEdits] = useState({});
-    const [newStaff, setNewStaff] = useState({
-      name: "",
-      email: "",
-      phone: "",
-      role: "RESERVATIONS",
-      password: "",
-    });
-    const [savingStaff, setSavingStaff] = useState(false);
-    const [resetTarget, setResetTarget] = useState(null);
-    const [resetPasswordValue, setResetPasswordValue] = useState("");
-    const [staffMessage, setStaffMessage] = useState({ type: "", text: "" });
+  const [deleteRoomTypeId, setDeleteRoomTypeId] = useState("");
+  const [deleteRoomCount, setDeleteRoomCount] = useState("1");
+  const [deletingRooms, setDeletingRooms] = useState(false);
+  const [roomInventoryMessage, setRoomInventoryMessage] = useState({
+    type: "",
+    text: "",
+  });
 
-    const loadStaff = useCallback(async () => {
-      const data = await apiFetch("/staff");
-      const list = data.staff || [];
-      setStaffList(list);
-      setStaffEdits(
-        Object.fromEntries(
-          list.map((m) => [
-            m.id,
-            { name: m.name, email: m.email, phone: m.phone || "", role: m.role },
-          ])
-        )
-      );
-    }, []);
+  const [staffList, setStaffList] = useState([]);
+  const [staffEdits, setStaffEdits] = useState({});
+  const [newStaff, setNewStaff] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    role: "RESERVATIONS",
+    password: "",
+  });
+  const [savingStaff, setSavingStaff] = useState(false);
+  const [resetTarget, setResetTarget] = useState(null);
+  const [resetPasswordValue, setResetPasswordValue] = useState("");
+  const [staffMessage, setStaffMessage] = useState({ type: "", text: "" });
+
+  const loadStaff = useCallback(async () => {
+    const data = await apiFetch("/staff");
+    const list = data.staff || [];
+    setStaffList(list);
+    setStaffEdits(
+      Object.fromEntries(
+        list.map((m) => [
+          m.id,
+          { name: m.name, email: m.email, phone: m.phone || "", role: m.role },
+        ])
+      )
+    );
+  }, []);
 
   // Booking search and pagination
   const [bookings, setBookings] = useState([]);
@@ -184,54 +228,42 @@ export default function AdminDashboardPage() {
   }, []);
 
   const loadInventory = useCallback(async () => {
-    const [typesData, roomsData] = await Promise.all([
-      apiFetch("/room-types"),
-      apiFetch("/rooms"),
-    ]);
+      const [typesData, roomsData, ratesData] = await Promise.all([
+        apiFetch("/room-types"),
+        apiFetch("/rooms"),
+        apiFetch("/rates"),
+      ]);
 
-    const types = typesData.roomTypes || [];
-    const physicalRooms = roomsData.rooms || [];
+      const types = typesData.roomTypes || [];
+      const physicalRooms = roomsData.rooms || [];
+      const rates = ratesData.rates || [];
 
-    setRoomTypes(types);
-    setRooms(physicalRooms);
+      const latestPriceByType = {};
+      for (const rate of rates) {
+        if (rate.roomTypeId) {
+          latestPriceByType[rate.roomTypeId] = String(Number(rate.price));
+        }
+      }
 
-    setGuestValues(
-      Object.fromEntries(
-        types.map((type) => [
-          type.id,
-          String(type.maxGuests),
-        ])
-      )
-    );
+      setRoomTypes(types);
+      setRooms(physicalRooms);
 
-    setRoomTypeValues(
-      Object.fromEntries(
-        types.map((type) => [
-          type.id,
-          {
-            roomPrefix: type.roomPrefix || "",
-            startingNumber: String(type.startingNumber ?? 101),
-            area: type.area == null ? "" : String(type.area),
-            amenities: (type.amenities || []).join(", "),
-          },
-        ])
-      )
-    );
-
-    setPhysicalValues(
-      Object.fromEntries(
-        types.map((type) => [
-          type.id,
-          String(
-            physicalRooms.filter(
-              (room) =>
-                room.roomTypeId === type.id && !room.isRetired
-            ).length
-          ),
-        ])
-      )
-    );
-  }, []);
+      setCategoryEdits(
+        Object.fromEntries(
+          types.map((type) => [
+            type.id,
+            {
+              area: type.area == null ? "" : String(type.area),
+              amenities: (type.amenities || []).join(", "),
+              roomPrefix: type.roomPrefix || "",
+              startingNumber: String(type.startingNumber ?? 101),
+              price: latestPriceByType[type.id] ?? "",
+              maxGuests: String(type.maxGuests),
+            },
+          ])
+        )
+      );
+    }, []);
 
   // Fetch bookings from the backend, 10 at a time.
   const loadBookings = useCallback(async () => {
@@ -264,6 +296,92 @@ export default function AdminDashboardPage() {
     }
   }, [bookingPage, bookingSearch]);
 
+  async function saveCategoryRow(id) {
+    const draft = categoryEdits[id];
+    if (!draft) return;
+
+    const roomPrefix = draft.roomPrefix.trim().toUpperCase();
+    const startingNumber = Number(draft.startingNumber);
+    const maxGuests = Number(draft.maxGuests);
+    const area = draft.area.trim() ? Number(draft.area) : null;
+    const amenities = draft.amenities
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const price = draft.price.trim() ? Number(draft.price) : null;
+
+    if (!/^[A-Z0-9]{1,6}$/.test(roomPrefix)) {
+      console.error("Prefix must contain 1–6 letters or numbers.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(startingNumber) ||
+      startingNumber < 1 ||
+      startingNumber > 999999
+    ) {
+      console.error("Starting number must be between 1 and 999999.");
+      return;
+    }
+
+    if (!Number.isInteger(maxGuests) || maxGuests < 1 || maxGuests > 50) {
+      console.error("Maximum guests must be between 1 and 50.");
+      return;
+    }
+
+    if (area !== null && (!Number.isInteger(area) || area < 1)) {
+      console.error("Room area must be a positive whole number.");
+      return;
+    }
+
+    if (
+      amenities.length > 30 ||
+      amenities.some((item) => item.length > 60)
+    ) {
+      console.error("Maximum 30 amenities, each up to 60 characters.");
+      return;
+    }
+
+    if (price !== null && (!Number.isFinite(price) || price <= 0)) {
+      console.error("Price must be a positive number.");
+      return;
+    }
+
+    setSavingCategoryId(id);
+
+    try {
+      await apiFetch(`/room-types/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          roomPrefix,
+          startingNumber,
+          maxGuests,
+          area,
+          amenities,
+        }),
+      });
+
+      if (price !== null) {
+        const effectiveDate = new Date().toISOString().slice(0, 10);
+        await apiFetch("/rates", {
+          method: "POST",
+          body: JSON.stringify({
+            roomTypeId: id,
+            price,
+            gstRate: 18,
+            effectiveDate,
+          }),
+        });
+      }
+
+      await loadInventory();
+    } catch (err) {
+      console.error("Failed to save room category:", err);
+    } finally {
+      setSavingCategoryId(null);
+    }
+  }
+
   useEffect(() => {
     if (!authLoading && user?.role === "ADMIN") {
       loadBookings();
@@ -271,52 +389,48 @@ export default function AdminDashboardPage() {
   }, [authLoading, user, loadBookings, bookingRefreshKey]);
 
   const refresh = useCallback(async () => {
-      setLoading(true);
-
-      try {
-        await Promise.all([
-          loadDashboard(),
-          loadInventory(),
-          loadStaff(),
-        ]);
-
-        setBookingRefreshKey((current) => current + 1);
-      } catch (err) {
-        console.error("Failed to refresh admin dashboard:", err);
-      } finally {
-        setLoading(false);
-      }
-    }, [loadDashboard, loadInventory, loadStaff]);
+    setLoading(true);
+    try {
+      await Promise.all([
+        loadDashboard(),
+        loadInventory(),
+        loadStaff(),
+      ]);
+      setBookingRefreshKey((current) => current + 1);
+    } catch (err) {
+      console.error("Failed to refresh admin dashboard:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [loadDashboard, loadInventory, loadStaff]);
 
   async function createStaffMember(event) {
-      event.preventDefault();
-      setSavingStaff(true);
-      setStaffMessage({ type: "", text: "" });
-
-      try {
-        await apiFetch("/staff", {
-          method: "POST",
-          body: JSON.stringify({
-            ...newStaff,
-            phone: newStaff.phone.trim() || null,
-          }),
-        });
-
-        setNewStaff({
-          name: "",
-          email: "",
-          phone: "",
-          role: "RESERVATIONS",
-          password: "",
-        });
-        setStaffMessage({ type: "success", text: "Staff account created." });
-        await loadStaff();
-      } catch (err) {
-        setStaffMessage({ type: "error", text: err.message });
-      } finally {
-        setSavingStaff(false);
-      }
+    event.preventDefault();
+    setSavingStaff(true);
+    setStaffMessage({ type: "", text: "" });
+    try {
+      await apiFetch("/staff", {
+        method: "POST",
+        body: JSON.stringify({
+          ...newStaff,
+          phone: newStaff.phone.trim() || null,
+        }),
+      });
+      setNewStaff({
+        name: "",
+        email: "",
+        phone: "",
+        role: "RESERVATIONS",
+        password: "",
+      });
+      setStaffMessage({ type: "success", text: "Staff account created." });
+      await loadStaff();
+    } catch (err) {
+      setStaffMessage({ type: "error", text: err.message });
+    } finally {
+      setSavingStaff(false);
     }
+  }
 
     async function saveStaffMember(id) {
       const draft = staffEdits[id];
@@ -632,6 +746,79 @@ export default function AdminDashboardPage() {
     }
   }
 
+  async function deleteSelectedRooms() {
+    setRoomInventoryMessage({ type: "", text: "" });
+
+    const count = Number(roomCount);
+
+    if (!roomTypeId) {
+      setRoomInventoryMessage({
+        type: "error",
+        text: "Please select a room category first.",
+      });
+      return;
+    }
+
+    if (!Number.isInteger(count) || count < 1 || count > 100) {
+      setRoomInventoryMessage({
+        type: "error",
+        text: "Number of rooms must be between 1 and 100.",
+      });
+      return;
+    }
+
+    const activeCategoryRooms = rooms
+      .filter((room) => room.roomTypeId === roomTypeId && !room.isRetired)
+      .sort((a, b) =>
+        b.roomNumber.localeCompare(a.roomNumber, undefined, { numeric: true })
+      );
+
+    if (activeCategoryRooms.length === 0) {
+      setRoomInventoryMessage({
+        type: "error",
+        text: "No active rooms in this category to delete.",
+      });
+      return;
+    }
+
+    const targets = activeCategoryRooms.slice(0, count);
+    const categoryName =
+      roomTypes.find((type) => type.id === roomTypeId)?.name || "category";
+
+    const confirmed = window.confirm(
+      `Delete ${targets.length} room(s) (${targets
+        .map((r) => r.roomNumber)
+        .join(", ")}) from ${categoryName}?`
+    );
+
+    if (!confirmed) return;
+
+    setSavingRoom(true);
+
+    try {
+      for (const room of targets) {
+        await apiFetch(`/rooms/${room.id}`, {
+          method: "DELETE",
+        });
+      }
+
+      setRoomCount("1");
+      await loadInventory();
+      setRoomInventoryMessage({
+        type: "success",
+        text: `Deleted ${targets.length} room(s) from ${categoryName}.`,
+      });
+    } catch (err) {
+      await loadInventory();
+      setRoomInventoryMessage({
+        type: "error",
+        text: err.message || "Unable to delete one or more rooms.",
+      });
+    } finally {
+      setSavingRoom(false);
+    }
+  }
+
   async function toggleRoom(room) {
     try {
       await apiFetch(`/rooms/${room.id}/status`, {
@@ -760,7 +947,61 @@ export default function AdminDashboardPage() {
             Loading workspace...
           </div>
         ) : activeSection === "overview" ? (
-          <div className="mt-8">
+            <div className="mt-8">
+            {/* Resort branding */}
+          <div className="mb-8 border border-border bg-white p-5">
+            <div className="mb-4">
+              <h2 className="font-display text-2xl text-forest">
+                Resort identity
+              </h2>
+              <p className="mt-1 text-[11px] text-stone-400">
+                Displayed across the navigation bar, footer, guest emails, and page titles.
+              </p>
+            </div>
+            {brandMessage.text && (
+              <p
+                className={`mb-4 border p-3 text-xs ${
+                  brandMessage.type === "error"
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-green-200 bg-green-50 text-green-800"
+                }`}
+              >
+                {brandMessage.text}
+              </p>
+            )}
+            <form
+              onSubmit={saveResortName}
+              className="flex flex-col gap-3 sm:flex-row sm:items-end"
+            >
+              <div className="min-w-0 flex-1">
+                <label className="mb-2 block text-xs font-semibold">
+                  Resort display name
+                </label>
+                <input
+                  required
+                  type="text"
+                  minLength={2}
+                  maxLength={60}
+                  value={brandName}
+                  onChange={(event) => setBrandName(event.target.value)}
+                  placeholder="e.g. The Estate"
+                  className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={
+                  savingBrand ||
+                  !brandName.trim() ||
+                  brandName.trim() === resortName
+                }
+                className="flex h-11 items-center justify-center gap-2 bg-forest px-6 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50"
+              >
+                <Save size={14} />
+                {savingBrand ? "Saving..." : "Save name"}
+              </button>
+            </form>
+          </div>
           {/* Operational overview statistics */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
@@ -1390,26 +1631,39 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="overflow-x-auto border border-border bg-white">
-                <table className="w-full min-w-[600px] text-left">
+                <table className="w-full min-w-[780px] text-left">
                   <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
                     <tr>
                       <th className="px-5 py-4">Room category</th>
                       <th className="px-5 py-4">Area / Amenities</th>
                       <th className="px-5 py-4">Prefix / Room number</th>
-                      <th className="px-5 py-4">Physical units</th>
+                      <th className="px-5 py-4">Price (₹)</th>
                       <th className="px-5 py-4">Maximum guests</th>
-                      <th className="px-5 py-4">Action</th>
+                      <th className="px-5 py-4">Save</th>
                       <th className="px-5 py-4 text-center">Delete</th>
                     </tr>
                   </thead>
 
                   <tbody>
                     {roomTypes.map((type) => {
-                      const physicalCount = rooms.filter(
-                        (room) =>
-                          room.roomTypeId === type.id &&
-                          !room.isRetired
-                      ).length;
+                      const edit = categoryEdits[type.id] || {
+                        area: type.area == null ? "" : String(type.area),
+                        amenities: (type.amenities || []).join(", "),
+                        roomPrefix: type.roomPrefix || "",
+                        startingNumber: String(type.startingNumber ?? 101),
+                        price: "",
+                        maxGuests: String(type.maxGuests),
+                      };
+                      const isSaving = savingCategoryId === type.id;
+
+                      const updateField = (field, value) =>
+                        setCategoryEdits((current) => ({
+                          ...current,
+                          [type.id]: {
+                            ...edit,
+                            [field]: value,
+                          },
+                        }));
 
                       return (
                         <tr
@@ -1432,15 +1686,9 @@ export default function AdminDashboardPage() {
                                 type="number"
                                 min="1"
                                 placeholder="Area in sq. ft."
-                                value={roomTypeValues[type.id]?.area ?? ""}
+                                value={edit.area}
                                 onChange={(event) =>
-                                  setRoomTypeValues((current) => ({
-                                    ...current,
-                                    [type.id]: {
-                                      ...current[type.id],
-                                      area: event.target.value,
-                                    },
-                                  }))
+                                  updateField("area", event.target.value)
                                 }
                                 className="w-28 border border-border px-2 py-2 text-xs outline-none focus:border-forest"
                               />
@@ -1448,15 +1696,9 @@ export default function AdminDashboardPage() {
                               <input
                                 type="text"
                                 placeholder="Wi-Fi, AC, Smart TV..."
-                                value={roomTypeValues[type.id]?.amenities ?? ""}
+                                value={edit.amenities}
                                 onChange={(event) =>
-                                  setRoomTypeValues((current) => ({
-                                    ...current,
-                                    [type.id]: {
-                                      ...current[type.id],
-                                      amenities: event.target.value,
-                                    },
-                                  }))
+                                  updateField("amenities", event.target.value)
                                 }
                                 className="w-64 border border-border px-2 py-2 text-xs outline-none focus:border-forest"
                               />
@@ -1466,15 +1708,9 @@ export default function AdminDashboardPage() {
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-2">
                               <input
-                                value={roomTypeValues[type.id]?.roomPrefix ?? ""}
+                                value={edit.roomPrefix}
                                 onChange={(event) =>
-                                  setRoomTypeValues((current) => ({
-                                    ...current,
-                                    [type.id]: {
-                                      ...current[type.id],
-                                      roomPrefix: event.target.value,
-                                    },
-                                  }))
+                                  updateField("roomPrefix", event.target.value)
                                 }
                                 maxLength={6}
                                 placeholder="DR"
@@ -1485,44 +1721,29 @@ export default function AdminDashboardPage() {
                                 type="number"
                                 min="1"
                                 max="999999"
-                                value={roomTypeValues[type.id]?.startingNumber ?? "101"}
+                                value={edit.startingNumber}
                                 onChange={(event) =>
-                                  setRoomTypeValues((current) => ({
-                                    ...current,
-                                    [type.id]: {
-                                      ...current[type.id],
-                                      startingNumber: event.target.value,
-                                    },
-                                  }))
+                                  updateField(
+                                    "startingNumber",
+                                    event.target.value
+                                  )
                                 }
                                 className="w-20 border border-border px-2 py-2 text-xs outline-none focus:border-forest"
                               />
-
-                              <button
-                                onClick={() => saveRoomTypeSettings(type.id)}
-                                className="text-xs font-semibold text-forest hover:text-wood"
-                              >
-                                <Save size={14} />
-                              </button>
                             </div>
                           </td>
 
                           <td className="px-5 py-4">
                             <input
                               type="number"
-                              min="0"
-                              max="500"
-                              value={
-                                physicalValues[type.id] ??
-                                physicalCount
-                              }
+                              min="1"
+                              max="1000000"
+                              placeholder="e.g. 7000"
+                              value={edit.price}
                               onChange={(event) =>
-                                setPhysicalValues((current) => ({
-                                  ...current,
-                                  [type.id]: event.target.value,
-                                }))
+                                updateField("price", event.target.value)
                               }
-                              className="w-20 border border-border px-3 py-2 text-sm outline-none focus:border-forest"
+                              className="w-28 border border-border px-3 py-2 text-sm outline-none focus:border-forest"
                             />
                           </td>
 
@@ -1531,50 +1752,33 @@ export default function AdminDashboardPage() {
                               type="number"
                               min="1"
                               max="50"
-                              value={
-                                guestValues[type.id] ??
-                                type.maxGuests
-                              }
+                              value={edit.maxGuests}
                               onChange={(event) =>
-                                setGuestValues((current) => ({
-                                  ...current,
-                                  [type.id]: event.target.value,
-                                }))
+                                updateField("maxGuests", event.target.value)
                               }
                               className="w-20 border border-border px-3 py-2 text-sm outline-none focus:border-forest"
                             />
                           </td>
 
                           <td className="px-5 py-4">
-                            <div className="flex flex-col gap-3">
-                              <button
-                                onClick={() =>
-                                  savePhysicalUnits(type.id)
-                                }
-                                className="flex items-center gap-2 text-xs font-semibold text-forest hover:text-wood"
-                              >
-                                <Save size={14} />
-                                Save units
-                              </button>
-
-                              <button
-                                onClick={() =>
-                                  saveMaxGuests(type.id)
-                                }
-                                className="flex items-center gap-2 text-xs font-semibold text-forest hover:text-wood"
-                              >
-                                <Save size={14} />
-                                Save guests
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              disabled={isSaving}
+                              onClick={() => saveCategoryRow(type.id)}
+                              className="flex items-center gap-1.5 bg-forest px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50"
+                            >
+                              <Save size={14} />
+                              {isSaving ? "Saving..." : "Save"}
+                            </button>
                           </td>
+
                           <td className="px-5 py-4 text-center align-middle">
                             <button
                               type="button"
                               onClick={() => deleteRoomType(type.id, type.name)}
                               title="Delete category"
                               aria-label="Delete category"
-                              className="inline-flex items-center justify-center p-2 text-red-600 hover:bg-red-50 transition-colors"
+                              className="inline-flex items-center justify-center p-2 text-red-600 transition-colors hover:bg-red-50"
                             >
                               <Trash2 size={18} />
                             </button>
@@ -1586,29 +1790,35 @@ export default function AdminDashboardPage() {
                 </table>
               </div>
             </section>
-
-            {/* Add new rooms */}
+            {/* Add / delete rooms */}
             <section>
               <div className="mb-5">
                 <h2 className="font-display text-2xl text-forest">
-                  Add new rooms
+                  Manage room count
                 </h2>
-
                 <p className="mt-1 text-xs text-stone-500">
-                  Select a category and specify how many rooms to add.
-                  Room numbers will be generated automatically.
+                  Select a category and enter how many rooms to add or delete.
                 </p>
               </div>
-
+              {roomInventoryMessage.text && (
+                <p
+                  className={`mb-4 border p-3 text-xs ${
+                    roomInventoryMessage.type === "error"
+                      ? "border-red-200 bg-red-50 text-red-700"
+                      : "border-green-200 bg-green-50 text-green-800"
+                  }`}
+                >
+                  {roomInventoryMessage.text}
+                </p>
+              )}
               <form
                 onSubmit={addRoom}
-                className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+                className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end"
               >
                 <div>
                   <label className="mb-2 block text-xs font-semibold">
                     Room category
                   </label>
-
                   <select
                     required
                     value={roomTypeId}
@@ -1618,7 +1828,6 @@ export default function AdminDashboardPage() {
                     className="h-11 w-full border border-border bg-white px-3 text-sm outline-none focus:border-forest"
                   >
                     <option value="">Select category</option>
-
                     {roomTypes
                       .filter((type) => type.isActive)
                       .map((type) => (
@@ -1628,12 +1837,10 @@ export default function AdminDashboardPage() {
                       ))}
                   </select>
                 </div>
-
                 <div>
                   <label className="mb-2 block text-xs font-semibold">
                     Number of rooms
                   </label>
-
                   <input
                     type="number"
                     required
@@ -1646,18 +1853,25 @@ export default function AdminDashboardPage() {
                     className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
                   />
                 </div>
-
                 <button
                   type="submit"
                   disabled={savingRoom}
                   className="flex h-11 items-center justify-center gap-2 bg-forest px-5 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50"
                 >
                   <Plus size={15} />
-                  {savingRoom ? "Adding..." : "Add rooms"}
+                  {savingRoom ? "Working..." : "Add rooms"}
+                </button>
+                <button
+                  type="button"
+                  disabled={savingRoom}
+                  onClick={deleteSelectedRooms}
+                  className="flex h-11 items-center justify-center gap-2 border border-red-600 bg-white px-5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                >
+                  <Trash2 size={15} />
+                  Delete room
                 </button>
               </form>
             </section>
-
             {/* Physical rooms */}
             <section>
               <div className="mb-5">

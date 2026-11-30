@@ -1,4 +1,6 @@
 Frontend
-1. Create a svg favicon
+1. SVG
+2. Name change
 
-Make SEO
+
+SEO

@@ -93,6 +93,12 @@ enum ReplyDraftStatus {
   SENT
 }
 
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String
