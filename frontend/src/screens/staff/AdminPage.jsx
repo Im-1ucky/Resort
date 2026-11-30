@@ -109,6 +109,49 @@ export default function AdminDashboardPage() {
   const [savingBrand, setSavingBrand] = useState(false);
   const [brandMessage, setBrandMessage] = useState({ type: "", text: "" });
 
+  const [editingRoomId, setEditingRoomId] = useState(null);
+  const [editingRoomNumber, setEditingRoomNumber] = useState("");
+  const [savingRoomNumberId, setSavingRoomNumberId] = useState(null);
+
+  function startEditingRoomNumber(room) {
+    if (room.isRetired) return;
+    setRoomInventoryMessage({ type: "", text: "" });
+    setEditingRoomId(room.id);
+    setEditingRoomNumber(room.roomNumber);
+  }
+
+  async function saveRoomNumber(room) {
+    if (editingRoomId !== room.id) return;
+
+    const nextNumber = editingRoomNumber.trim().toUpperCase();
+    setEditingRoomId(null);
+
+    if (!nextNumber || nextNumber === room.roomNumber) return;
+
+    setSavingRoomNumberId(room.id);
+    setRoomInventoryMessage({ type: "", text: "" });
+
+    try {
+      await apiFetch(`/rooms/${room.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ roomNumber: nextNumber }),
+      });
+
+      await loadInventory();
+      setRoomInventoryMessage({
+        type: "success",
+        text: `Renamed ${room.roomNumber} to ${nextNumber}.`,
+      });
+    } catch (err) {
+      setRoomInventoryMessage({
+        type: "error",
+        text: err.message || "Failed to update room number.",
+      });
+    } finally {
+      setSavingRoomNumberId(null);
+    }
+  }
+
   useEffect(() => {
     setBrandName(resortName);
   }, [resortName]);
@@ -955,7 +998,7 @@ export default function AdminDashboardPage() {
                 Resort identity
               </h2>
               <p className="mt-1 text-[11px] text-stone-400">
-                Displayed across the navigation bar, footer, guest emails, and page titles.
+                Displayed across the navigation bar, footer, guest emails and page titles.
               </p>
             </div>
             {brandMessage.text && (
@@ -1872,97 +1915,193 @@ export default function AdminDashboardPage() {
                 </button>
               </form>
             </section>
-            {/* Physical rooms */}
+            {/* Physical rooms matrix grouped by category */}
             <section>
-              <div className="mb-5">
-                <h2 className="font-display text-2xl text-forest">
-                  Physical rooms
-                </h2>
-
-                <p className="mt-1 text-xs text-stone-500">
-                  Block, reactivate or retire individual rooms.
-                </p>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-2xl text-forest">
+                    Physical rooms
+                  </h2>
+                  <p className="mt-1 text-xs text-stone-500">
+                    Block, reactivate or retire individual rooms.
+                  </p>
+                </div>
+                <div className="flex items-center gap-4 text-[11px] text-stone-500">
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-full bg-green-600" />
+                    Active
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-full bg-amber-500" />
+                    Blocked
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-full bg-stone-300" />
+                    Retired
+                  </span>
+                </div>
               </div>
-
-              <div className="overflow-x-auto border border-border bg-white">
-                <table className="w-full min-w-[650px] text-left">
-                  <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
-                    <tr>
-                      <th className="px-5 py-4">Room</th>
-                      <th className="px-5 py-4">Category</th>
-                      <th className="px-5 py-4">Status</th>
-                      <th className="px-5 py-4">Actions</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {rooms.map((room) => (
-                      <tr
-                        key={room.id}
-                        className="border-b border-border-subtle last:border-0"
-                      >
-                        <td className="px-5 py-4 text-xs font-semibold">
-                          {room.roomNumber}
-                        </td>
-
-                        <td className="px-5 py-4 text-xs">
-                          {room.roomType?.name}
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <span
-                            className={`text-[10px] font-semibold ${
-                              room.isRetired
+              {rooms.length === 0 ? (
+                <div className="border border-border bg-white p-8 text-center text-xs text-stone-400">
+                  No physical rooms registered.
+                </div>
+              ) : (
+                <div className="space-y-8">
+                  {(() => {
+                    const categoryOrder = [
+                      "DELUXE ROOM",
+                      "DELUXE VILLA",
+                      "ROOM",
+                      "VILLA",
+                    ];
+                    const groupsMap = new Map();
+                    for (const type of roomTypes) {
+                      groupsMap.set(type.id, {
+                        id: type.id,
+                        name: type.name,
+                        rooms: [],
+                      });
+                    }
+                    for (const room of rooms) {
+                      const key = room.roomTypeId || room.roomType?.id || "other";
+                      if (!groupsMap.has(key)) {
+                        groupsMap.set(key, {
+                          id: key,
+                          name: room.roomType?.name || "Other",
+                          rooms: [],
+                        });
+                      }
+                      groupsMap.get(key).rooms.push(room);
+                    }
+                    const sortedGroups = [...groupsMap.values()]
+                      .filter((group) => group.rooms.length > 0)
+                      .sort((a, b) => {
+                        const aUpper = a.name.toUpperCase();
+                        const bUpper = b.name.toUpperCase();
+                        const aIdx = categoryOrder.indexOf(aUpper);
+                        const bIdx = categoryOrder.indexOf(bUpper);
+                        if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+                        if (aIdx !== -1) return -1;
+                        if (bIdx !== -1) return 1;
+                        return a.name.localeCompare(b.name);
+                      });
+                    return sortedGroups.map((group) => {
+                      const activeCount = group.rooms.filter(
+                        (r) => !r.isRetired && r.isActive
+                      ).length;
+                      return (
+                        <div key={group.id} className="space-y-3">
+                          <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                            <h3 className="font-display text-lg capitalize text-forest">
+                              {group.name.toLowerCase()}
+                            </h3>
+                            <span className="text-[11px] text-stone-400">
+                              {activeCount} active / {group.rooms.length} total
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+                            {group.rooms.map((room) => {
+                              const statusLabel = room.isRetired
+                                ? "Retired"
+                                : room.isActive
+                                  ? "Active"
+                                  : "Blocked";
+                              const cardClasses = room.isRetired
+                                ? "border-stone-200 bg-stone-50/80 text-stone-400"
+                                : room.isActive
+                                  ? "border-green-300 bg-green-50/50 text-coffee"
+                                  : "border-amber-300 bg-amber-50/70 text-coffee";
+                              const statusTextClasses = room.isRetired
                                 ? "text-stone-400"
                                 : room.isActive
                                   ? "text-green-700"
-                                  : "text-amber-700"
-                            }`}
-                          >
-                            {room.isRetired
-                              ? "Retired"
-                              : room.isActive
-                                ? "Active"
-                                : "Blocked"}
-                          </span>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          {!room.isRetired && (
-                            <div className="flex items-center gap-4">
-                              <button
-                                onClick={() => toggleRoom(room)}
-                                title={
-                                  room.isActive
-                                    ? "Block room"
-                                    : "Activate room"
-                                }
-                                className="text-xs text-wood hover:text-forest"
-                              >
-                                <Ban size={15} />
-                              </button>
-
-                              <button
-                                onClick={() => retireRoom(room)}
-                                title="Retire room"
-                                className="text-xs text-red-500 hover:text-red-700"
-                              >
-                                <Trash2 size={15} />
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                {rooms.length === 0 && (
-                  <p className="p-8 text-center text-xs text-stone-400">
-                    No physical rooms registered.
-                  </p>
-                )}
-              </div>
+                                  : "text-amber-700";
+                              return (
+                                <div
+                                  key={room.id}
+                                  className={`flex flex-col justify-between border p-4 transition ${cardClasses}`}
+                                >
+                                  <div>
+                                    <div className="flex items-start justify-between gap-2">
+                                      {editingRoomId === room.id ? (
+                                        <input
+                                          type="text"
+                                          autoFocus
+                                          maxLength={20}
+                                          value={editingRoomNumber}
+                                          onChange={(event) => setEditingRoomNumber(event.target.value)}
+                                          onBlur={() => saveRoomNumber(room)}
+                                          onKeyDown={(event) => {
+                                            if (event.key === "Enter") {
+                                              event.preventDefault();
+                                              saveRoomNumber(room);
+                                            } else if (event.key === "Escape") {
+                                              setEditingRoomId(null);
+                                            }
+                                          }}
+                                          className="w-24 border border-forest bg-white px-1.5 py-0.5 text-sm font-semibold uppercase text-coffee outline-none"
+                                        />
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          disabled={room.isRetired || savingRoomNumberId === room.id}
+                                          onClick={() => startEditingRoomNumber(room)}
+                                          title={room.isRetired ? "Retired room" : "Click to change room number"}
+                                          className="text-left text-sm font-semibold underline decoration-dotted underline-offset-4 hover:text-forest disabled:cursor-default disabled:no-underline"
+                                        >
+                                          {savingRoomNumberId === room.id ? "Saving..." : room.roomNumber}
+                                        </button>
+                                      )}
+                                      <span
+                                        className={`text-[10px] font-semibold uppercase tracking-wider ${statusTextClasses}`}
+                                      >
+                                        {statusLabel}
+                                      </span>
+                                    </div>
+                                    <p className="mt-1 truncate text-[10px] text-stone-500">
+                                      {room.roomType?.name || group.name}
+                                    </p>
+                                  </div>
+                                  {!room.isRetired && (
+                                    <div className="mt-4 flex items-center justify-end gap-2 border-t border-black/5 pt-3">
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleRoom(room)}
+                                        title={
+                                          room.isActive
+                                            ? "Block room"
+                                            : "Activate room"
+                                        }
+                                        aria-label={
+                                          room.isActive
+                                            ? `Block ${room.roomNumber}`
+                                            : `Activate ${room.roomNumber}`
+                                        }
+                                        className="grid size-8 place-items-center border border-border bg-white text-wood transition hover:border-forest hover:text-forest"
+                                      >
+                                        <Ban size={14} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => retireRoom(room)}
+                                        title="Retire room"
+                                        aria-label={`Retire ${room.roomNumber}`}
+                                        className="grid size-8 place-items-center border border-border bg-white text-red-500 transition hover:border-red-500 hover:bg-red-50 hover:text-red-700"
+                                      >
+                                        <Trash2 size={14} />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+              )}
             </section>
           </div>
         )}

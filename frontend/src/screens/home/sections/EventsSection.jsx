@@ -3,6 +3,7 @@
 import { useState } from "react";
 import EventCard from "@/components/events/EventCard";
 import ExpandedEventCard from "@/components/events/ExpandedEventCard";
+import { useSiteConfig } from "@/contexts/SiteConfigProvider";
 
 const events = [
   {
@@ -73,13 +74,14 @@ const events = [
 
 export default function EventsSection({ onEventEnquire }) {
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const { resortName } = useSiteConfig();
 
   return (
     <section className="overflow-hidden bg-ivory pt-0 pb-16 sm:pb-20">
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-4 px-6 sm:px-12 lg:px-0">
           <p className="text-[13px] font-semibold tracking-[0.22em] text-wood">
-            LIFE AT THE ESTATE
+            LIFE AT {resortName.toUpperCase()}
           </p>
 
           <h2 className="mt-3 whitespace-nowrap font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-5xl">

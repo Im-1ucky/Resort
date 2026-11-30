@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/services/api";
 import { useAuth } from "@/contexts/AuthProvider";
+import { useSiteConfig } from "@/contexts/SiteConfigProvider";
 import {
   CalendarDays,
   Clock3,
@@ -85,6 +86,7 @@ function BookingCard({ booking, onCancel, onRequestOtp, onVerifyOtp }) {
   const [guestToken, setGuestToken] = useState("");
   const [demoOtp, setDemoOtp] = useState("");
   const [error, setError] = useState("");
+  const { resortName } = useSiteConfig();
 
   const roomNames = booking.items
     ?.map((item) => `${item.quantity} × ${item.roomType?.name || "Room"}`)
@@ -442,7 +444,7 @@ export default function MyBookingsPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-wood">
-              The Estate
+              {resortName}
             </p>
 
             <h1 className="mt-2 font-display text-3xl text-coffee sm:text-4xl">

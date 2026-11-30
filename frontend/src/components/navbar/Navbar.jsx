@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthProvider";
 import { UserRound, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useSiteConfig } from "@/contexts/SiteConfigProvider";
 
 export default function Navbar() {
 
@@ -24,6 +25,8 @@ export default function Navbar() {
     "/booking",
     "/payment",
   ];
+
+  const { resortName } = useSiteConfig();
 
   const shouldHide =
     hiddenRoutes.includes(pathname) ||
@@ -58,13 +61,13 @@ export default function Navbar() {
         >
           <img
             src="/images/logo/logo.svg"
-            alt="The Estate"
+            alt={resortName}
             className="h-10 w-14 shrink-0 object-contain sm:h-13 sm:w-38"
           />
 
           <div className="-ml-4 flex min-w-0 flex-col justify-center gap-1 sm:-ml-7">
             <span className="whitespace-nowrap font-display text-sm leading-none tracking-[0.12em] sm:text-[23px] sm:tracking-[0.16em]">
-              THE ESTATE
+              {resortName.toUpperCase()}
             </span>
             <span className="whitespace-nowrap text-[6px] font-medium leading-none tracking-[0.18em] sm:text-[10px] sm:tracking-[0.25em]">
               RESORT &amp; STAYS

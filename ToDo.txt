@@ -1,6 +1,4 @@
 Frontend
 1. SVG
-2. Name change
-
 
 SEO

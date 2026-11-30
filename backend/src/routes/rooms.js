@@ -37,6 +37,15 @@ const roomInclude = {
   },
 };
 
+const updateRoomNumberSchema = z.object({
+  roomNumber: z
+    .string()
+    .trim()
+    .min(1)
+    .max(20)
+    .transform((value) => value.toUpperCase()),
+});
+
 const parseBooleanQuery = (value) =>
   z.enum(["true", "false"]).optional().safeParse(value);
 
@@ -348,6 +357,95 @@ router.patch(
 
       return res.status(500).json({
         message: "Failed to update room status",
+      });
+    }
+  }
+);
+
+// RENAME / RENUMBER PHYSICAL ROOM
+router.patch(
+  "/:id",
+  authenticate,
+  authorize("ADMIN"),
+  async (req, res) => {
+    const { id } = req.params;
+    const parsed = updateRoomNumberSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        message: "Invalid room number",
+        errors: parsed.error.flatten(),
+      });
+    }
+
+    const { roomNumber } = parsed.data;
+
+    try {
+      const room = await prisma.$transaction(async (tx) => {
+        const existingRoom = await tx.room.findUnique({
+          where: { id },
+        });
+
+        if (!existingRoom) {
+          throw new Error("ROOM_NOT_FOUND");
+        }
+
+        if (existingRoom.isRetired) {
+          throw new Error("ROOM_RETIRED");
+        }
+
+        await lockRoom(tx, id);
+
+        if (existingRoom.roomNumber === roomNumber) {
+          return tx.room.findUnique({
+            where: { id },
+            include: roomInclude,
+          });
+        }
+
+        if (await hasActiveAssignment(tx, id)) {
+          throw new Error("ROOM_HAS_ACTIVE_ASSIGNMENT");
+        }
+
+        return tx.room.update({
+          where: { id },
+          data: { roomNumber },
+          include: roomInclude,
+        });
+      });
+
+      return res.status(200).json({
+        message: "Room number updated successfully",
+        room,
+      });
+    } catch (error) {
+      if (error.message === "ROOM_NOT_FOUND") {
+        return res.status(404).json({ message: "Room not found" });
+      }
+
+      if (error.message === "ROOM_RETIRED") {
+        return res.status(409).json({
+          message: "Retired rooms cannot be renamed",
+        });
+      }
+
+      if (error.message === "ROOM_HAS_ACTIVE_ASSIGNMENT") {
+        return res.status(409).json({
+          message:
+            "This room has an active booking or payment hold and cannot be renumbered",
+        });
+      }
+
+      if (error.code === "P2002") {
+        return res.status(409).json({
+          message: "A room with this number already exists",
+        });
+      }
+
+      console.error("Rename room error:", error);
+
+      return res.status(500).json({
+        message: "Failed to update room number",
       });
     }
   }

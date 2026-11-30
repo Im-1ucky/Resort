@@ -3,6 +3,7 @@
 import { MessageCircle, X, Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/services/api";
+import { useSiteConfig } from "@/contexts/SiteConfigProvider";
 
 export default function FloatingEnquiry() {
   const [isOpen, setIsOpen] = useState(false);
@@ -11,6 +12,7 @@ export default function FloatingEnquiry() {
   const [error, setError] = useState("");
   const [enquirySubject, setEnquirySubject] = useState("Website enquiry");
   const [isEventOpen, setIsEventOpen] = useState(false);
+  const { resortName } = useSiteConfig();
 
   const panelRef = useRef(null);
 
@@ -33,7 +35,7 @@ export default function FloatingEnquiry() {
       setForm((previous) => ({
         ...previous,
         content: eventTitle
-          ? `I'm interested in enquiring about ${eventTitle} at The Estate.\n\n`
+          ? `I'm interested in enquiring about ${eventTitle} at ${resortName}.\n\n`
           : previous.content,
       }));
 
