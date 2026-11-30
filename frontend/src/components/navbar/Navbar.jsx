@@ -57,15 +57,15 @@ export default function Navbar() {
       <div className="flex h-[60px] w-full items-center justify-between bg-cream px-3 sm:h-[72px] sm:px-6 lg:px-10">
         <Link
           href="/"
-          className="relative -left-10 flex min-w-0 shrink items-center gap-2 text-coffee sm:gap-3"
+          className="relative flex min-w-0 shrink items-center gap-2 text-coffee sm:-left-10 sm:gap-3"
         >
           <img
             src="/images/logo/logo.svg"
             alt={resortName}
-            className="h-10 w-14 shrink-0 object-contain sm:h-13 sm:w-38"
+            className="h-7 w-9 shrink-0 object-contain sm:h-13 sm:w-38"
           />
 
-          <div className="-ml-4 flex min-w-0 flex-col justify-center gap-1 sm:-ml-7">
+          <div className="-ml-1.5 flex min-w-0 flex-col justify-center gap-1 sm:-ml-7">
             <span className="whitespace-nowrap font-display text-sm leading-none tracking-[0.12em] sm:text-[23px] sm:tracking-[0.16em]">
               {resortName.toUpperCase()}
             </span>

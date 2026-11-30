@@ -1,4 +1,2 @@
 Frontend
-1. SVG
-
-SEO
+1. Make it good for mobile

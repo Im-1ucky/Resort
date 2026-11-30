@@ -97,7 +97,7 @@ export default function RoomCard({ room, onSelect, price }) {
       className={`group flex w-[340px] flex-none cursor-pointer flex-col overflow-hidden rounded-xl border ${style.border} bg-white text-left transition-shadow duration-300 hover:shadow-xl sm:w-[460px]`}
     >
       {/* Room image */}
-      <div className="aspect-[16/8] overflow-hidden bg-surface">
+      <div className="aspect-16/8 overflow-hidden bg-surface">
         <img
           src={image}
           alt={getDisplayName(room)}

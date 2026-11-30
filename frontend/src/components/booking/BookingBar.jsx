@@ -43,8 +43,7 @@ export default function BookingBar({ placement = "hero" }) {
   if (isHeroInstance && !isHome) return null;
   if (!isHeroInstance && isHome) return null;
 
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
-  const isCompact = isMobile || (isHome ? scrolled : !expanded);
+  const isCompact = isHome ? scrolled : !expanded;
   const isFloating = !isHeroInstance || scrolled;
 
   return (
@@ -57,8 +56,8 @@ export default function BookingBar({ placement = "hero" }) {
           damping: 30,
         },
       }}
-      className={`mx-auto w-full ${
-        isCompact ? "max-w-[450px]" : "max-w-[650px]"
+      className={`mx-auto w-full max-w-[450px] ${
+        isCompact ? "sm:max-w-[450px]" : "sm:max-w-[650px]"
       } ${
         isFloating
           ? "fixed left-1/2 top-4 z-[100] -translate-x-1/2 px-4"
