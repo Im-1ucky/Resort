@@ -8,8 +8,6 @@ import {
   RefreshCw,
   LogOut,
   Users,
-  CalendarCheck,
-  IndianRupee,
   Inbox,
   Plus,
   Save,
@@ -22,14 +20,20 @@ import {
   TicketPercent,
   UserCog,
   KeyRound,
+  CalendarRange,
+  TrendingUp,
 } from "lucide-react";
 import { apiFetch } from "@/services/api";
 import { useStaffAuth } from "@/contexts/StaffAuthProvider";
 import EnquiryInbox from "@/components/staff/EnquiryInbox";
 import PromoCodes from "@/components/staff/PromoCodes";
+import AvailabilityMatrix from "@/components/staff/AvailabilityMatrix";
+import SalesAnalytics from "@/components/staff/SalesAnalytics";
 
 const navigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "sales", label: "Sales", icon: TrendingUp },
+  { id: "matrix", label: "Availability matrix", icon: CalendarRange },
   { id: "inventory", label: "Room inventory", icon: BedDouble },
   { id: "enquiries", label: "Enquiries", icon: Inbox },
   { id: "promos", label: "Promo codes", icon: TicketPercent },
@@ -175,8 +179,8 @@ export default function AdminDashboardPage() {
   }, [user, authLoading, router]);
 
   const loadDashboard = useCallback(async () => {
-    const data = await apiFetch("/analytics/dashboard");
-    setDashboard(data.dashboard);
+    const data = await apiFetch("/analytics/admin");
+    setDashboard(data.overview);
   }, []);
 
   const loadInventory = useCallback(async () => {
@@ -684,7 +688,7 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="min-h-screen bg-ivory text-coffee lg:flex">
-      <aside className="flex w-full shrink-0 flex-col border-b border-[#dedbd2] bg-white lg:min-h-screen lg:w-[260px] lg:border-b-0 lg:border-r">
+      <aside className="flex w-full shrink-0 flex-col border-b border-[#dedbd2] bg-white lg:sticky lg:top-0 lg:h-screen lg:w-[260px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <nav className="flex gap-2 overflow-x-auto p-4 lg:flex-1 lg:flex-col">
           <button
             onClick={() => router.push("/")}
@@ -757,33 +761,33 @@ export default function AdminDashboardPage() {
           </div>
         ) : activeSection === "overview" ? (
           <div className="mt-8">
-            {/* Overview statistics */}
+          {/* Operational overview statistics */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
-                title="Total bookings"
-                value={dashboard?.bookings?.total ?? 0}
-                detail={`${dashboard?.bookings?.confirmed ?? 0} confirmed`}
-                icon={CalendarCheck}
+                title="Room categories"
+                value={dashboard?.totalCategories ?? 0}
+                detail={`${dashboard?.activeRooms ?? 0} active physical rooms`}
+                icon={BedDouble}
               />
 
               <StatCard
-                title="Revenue"
-                value={formatCurrency(dashboard?.revenue)}
-                detail="From confirmed bookings"
-                icon={IndianRupee}
+                title="Blocked rooms"
+                value={dashboard?.blockedRooms ?? 0}
+                detail="Temporarily out of service"
+                icon={Ban}
               />
 
               <StatCard
-                title="Pending payments"
-                value={dashboard?.bookings?.pendingPayments ?? 0}
-                detail="Awaiting payment"
+                title="Staff accounts"
+                value={dashboard?.activeStaff ?? 0}
+                detail={`${dashboard?.totalStaff ?? 0} total staff registered`}
                 icon={Users}
               />
 
               <StatCard
                 title="Total enquiries"
-                value={dashboard?.enquiries?.total ?? 0}
-                detail="Across all departments"
+                value={dashboard?.totalEnquiries ?? 0}
+                detail={`${dashboard?.openEnquiries ?? 0} currently open`}
                 icon={Inbox}
               />
             </div>
@@ -1015,7 +1019,11 @@ export default function AdminDashboardPage() {
                 )}
               </div>
             </div>
-          </div>
+            </div>
+            ) : activeSection === "sales" ? (
+            <SalesAnalytics />
+          ) : activeSection === "matrix" ? (
+            <AvailabilityMatrix />
           ) : activeSection === "enquiries" ? (
             <EnquiryInbox showRefresh={false} />
           ) : activeSection === "promos" ? (

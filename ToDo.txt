@@ -1,8 +1,6 @@
-Backend
-1. Add Staff Management to Admin
-
 Frontend
-!. Make colors even
+1. Make colors even
+2. Create a svg favicon
 
 Database
 1. Remove unused properties

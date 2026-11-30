@@ -1,7 +1,7 @@
-
 import { z } from "zod";
 import express from "express";
 import prisma from "../lib/prisma.js";
+import { authenticate, authorize } from "../middleware/auth.js";
 
 const availabilityQuerySchema = z
   .object({
@@ -390,5 +390,202 @@ router.get("/", async (req, res) => {
     });
   }
 });
+
+const matrixQuerySchema = z.object({
+  startDate: z.iso.date().optional(),
+  days: z.coerce.number().int().min(1).max(31).default(7),
+});
+
+// STAFF AVAILABILITY MATRIX
+router.get(
+  "/matrix",
+  authenticate,
+  authorize("ADMIN", "RESERVATIONS", "GM"),
+  async (req, res) => {
+    const parsed = matrixQuerySchema.safeParse(req.query);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid matrix parameters",
+        errors: parsed.error.issues,
+      });
+    }
+
+    const todayIst = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+    }).format(new Date());
+
+    const startStr = parsed.data.startDate || todayIst;
+    const { days } = parsed.data;
+
+    const rangeStart = new Date(`${startStr}T00:00:00.000Z`);
+    const rangeEnd = new Date(rangeStart);
+    rangeEnd.setUTCDate(rangeEnd.getUTCDate() + days);
+
+    const now = new Date();
+
+    const dates = [];
+    for (let i = 0; i < days; i++) {
+      const d = new Date(rangeStart);
+      d.setUTCDate(d.getUTCDate() + i);
+      dates.push(d.toISOString().slice(0, 10));
+    }
+
+    try {
+      const [roomTypes, bookings, blackouts] = await Promise.all([
+        prisma.roomType.findMany({
+          orderBy: { name: "asc" },
+          include: {
+            rooms: {
+              where: { isRetired: false },
+              orderBy: { roomNumber: "asc" },
+              select: {
+                id: true,
+                roomNumber: true,
+                isActive: true,
+              },
+            },
+          },
+        }),
+
+        prisma.booking.findMany({
+          where: {
+            checkIn: { lt: rangeEnd },
+            checkOut: { gt: rangeStart },
+            OR: [
+              { status: "CONFIRMED" },
+              { status: "PAYMENT_REVIEW" },
+              {
+                status: "PENDING_PAYMENT",
+                holdExpiresAt: { gt: now },
+              },
+            ],
+          },
+          select: {
+            id: true,
+            guestName: true,
+            guestEmail: true,
+            guestPhone: true,
+            checkIn: true,
+            checkOut: true,
+            adults: true,
+            children: true,
+            totalAmount: true,
+            status: true,
+            holdExpiresAt: true,
+            roomAssignments: {
+              select: {
+                roomId: true,
+              },
+            },
+          },
+        }),
+
+        prisma.blackoutDate.findMany({
+          where: {
+            date: { gte: rangeStart, lt: rangeEnd },
+          },
+          select: {
+            date: true,
+            roomTypeId: true,
+          },
+        }),
+      ]);
+
+      // Map roomId -> list of overlapping active bookings
+      const bookingsByRoom = new Map();
+      for (const booking of bookings) {
+        const formattedBooking = {
+          id: booking.id,
+          shortId: booking.id.slice(0, 8).toUpperCase(),
+          guestName: booking.guestName,
+          guestEmail: booking.guestEmail,
+          guestPhone: booking.guestPhone,
+          checkIn: booking.checkIn.toISOString().slice(0, 10),
+          checkOut: booking.checkOut.toISOString().slice(0, 10),
+          adults: booking.adults,
+          children: booking.children,
+          totalAmount: Number(booking.totalAmount),
+          status: booking.status,
+          holdExpiresAt: booking.holdExpiresAt
+            ? booking.holdExpiresAt.toISOString()
+            : null,
+        };
+
+        for (const assignment of booking.roomAssignments) {
+          if (!bookingsByRoom.has(assignment.roomId)) {
+            bookingsByRoom.set(assignment.roomId, []);
+          }
+          bookingsByRoom.get(assignment.roomId).push(formattedBooking);
+        }
+      }
+
+      const categories = roomTypes.map((type) => ({
+        id: type.id,
+        name: type.name,
+        roomPrefix: type.roomPrefix,
+        isActive: type.isActive,
+        rooms: type.rooms.map((room) => {
+          const roomBookings = bookingsByRoom.get(room.id) || [];
+
+          const slots = dates.map((dateStr) => {
+            if (!room.isActive) {
+              return { date: dateStr, status: "BLOCKED", booking: null };
+            }
+
+            const matchedBooking = roomBookings.find(
+              (b) => b.checkIn <= dateStr && b.checkOut > dateStr
+            );
+
+            if (matchedBooking) {
+              return {
+                date: dateStr,
+                status:
+                  matchedBooking.status === "PENDING_PAYMENT"
+                    ? "LOCKED"
+                    : "BOOKED",
+                booking: matchedBooking,
+              };
+            }
+
+            const isBlackout = blackouts.some(
+              (b) =>
+                b.date.toISOString().slice(0, 10) === dateStr &&
+                (b.roomTypeId === null || b.roomTypeId === type.id)
+            );
+
+            if (isBlackout) {
+              return { date: dateStr, status: "BLACKOUT", booking: null };
+            }
+
+            return { date: dateStr, status: "AVAILABLE", booking: null };
+          });
+
+          return {
+            id: room.id,
+            roomNumber: room.roomNumber,
+            isActive: room.isActive,
+            slots,
+          };
+        }),
+      }));
+
+      return res.json({
+        success: true,
+        startDate: startStr,
+        days,
+        dates,
+        categories,
+      });
+    } catch (error) {
+      console.error("Availability matrix failed:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load availability matrix",
+      });
+    }
+  }
+);
 
 export default router;
