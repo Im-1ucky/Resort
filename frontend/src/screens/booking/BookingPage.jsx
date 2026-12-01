@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthProvider";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import { apiFetch } from "@/services/api";
 import {
   formatIndianDate,
@@ -200,24 +201,39 @@ export default function BookingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--ivory)] px-5 pb-10 pt-12">
+    <main className="min-h-screen bg-[var(--ivory)] px-4 pb-12 pt-8 sm:px-5 sm:pt-12">
       <section className="mx-auto max-w-2xl">
-        <h1 className="mt-3 font-[var(--font-display)] text-5xl text-[var(--forest)]">
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.length > 1) {
+              router.back();
+            } else {
+              router.push("/rooms");
+            }
+          }}
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 transition hover:text-forest sm:mb-5 sm:text-sm"
+        >
+          <ChevronLeft size={16} />
+          Back
+        </button>
+
+        <h1 className="font-[var(--font-display)] text-3xl leading-tight text-[var(--forest)] sm:text-5xl">
           Complete your booking
         </h1>
 
-        <p className="mt-3 text-gray-600">
+        <p className="mt-2 text-sm text-gray-600 sm:mt-3 sm:text-base">
           Verify your details and review your stay before proceeding to payment.
         </p>
 
         <form
           onSubmit={handleSubmit}
-          className="mt-7 space-y-5 rounded-2xl bg-white p-0 pb-0 shadow-sm md:p-4 md:pb-0"
+          className="mt-6 space-y-5 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm sm:mt-7 sm:p-7"
         >
           {/* Guest details */}
           <div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <label className="text-sm text-gray-700">
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+              <label className="text-sm font-medium text-gray-700">
                 Full name
                 <input
                   required
@@ -227,12 +243,12 @@ export default function BookingPage() {
                   value={form.guestName}
                   onChange={updateField}
                   autoComplete="name"
-                  className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                   placeholder="Your full name"
                 />
               </label>
 
-              <label className="text-sm text-gray-700">
+              <label className="text-sm font-medium text-gray-700">
                 Email address
                 <input
                   required
@@ -241,13 +257,13 @@ export default function BookingPage() {
                   value={form.guestEmail}
                   onChange={updateField}
                   autoComplete="email"
-                  className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                   placeholder="you@example.com"
                 />
               </label>
             </div>
 
-            <label className="mt-5 block text-sm text-gray-700">
+            <label className="mt-4 block text-sm font-medium text-gray-700 sm:mt-5">
               Phone number
               <input
                 required
@@ -258,7 +274,7 @@ export default function BookingPage() {
                 value={form.guestPhone}
                 onChange={updateField}
                 autoComplete="tel"
-                className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                 placeholder="Your phone number"
               />
             </label>
@@ -266,8 +282,8 @@ export default function BookingPage() {
 
           {/* Stay details */}
           <div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <label className="text-sm text-gray-700">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+              <label className="text-sm font-medium text-gray-700">
                 Check-in
                 <input
                   required
@@ -278,11 +294,11 @@ export default function BookingPage() {
                   name="checkIn"
                   value={form.checkIn}
                   onChange={updateField}
-                  className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                 />
               </label>
 
-              <label className="text-sm text-gray-700">
+              <label className="text-sm font-medium text-gray-700">
                 Check-out
                 <input
                   required
@@ -293,13 +309,13 @@ export default function BookingPage() {
                   name="checkOut"
                   value={form.checkOut}
                   onChange={updateField}
-                  className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                 />
               </label>
             </div>
 
-            <div className="mt-5 grid grid-cols-3 gap-4">
-              <label className="text-sm text-gray-700">
+            <div className="mt-4 grid grid-cols-3 gap-3 sm:mt-5 sm:gap-4">
+              <label className="text-sm font-medium text-gray-700">
                 Adults
                 <input
                   required
@@ -309,11 +325,11 @@ export default function BookingPage() {
                   name="adults"
                   value={form.adults}
                   onChange={updateField}
-                  className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                 />
               </label>
 
-              <label className="text-sm text-gray-700">
+              <label className="text-sm font-medium text-gray-700">
                 Children
                 <input
                   type="number"
@@ -322,11 +338,11 @@ export default function BookingPage() {
                   name="children"
                   value={form.children}
                   onChange={updateField}
-                  className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                 />
               </label>
 
-              <label className="text-sm text-gray-700">
+              <label className="text-sm font-medium text-gray-700">
                 Rooms
                 <input
                   required
@@ -336,7 +352,7 @@ export default function BookingPage() {
                   name="quantity"
                   value={form.quantity}
                   onChange={updateField}
-                  className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
                 />
               </label>
             </div>
@@ -344,20 +360,19 @@ export default function BookingPage() {
 
           {/* Promo code - OPTIONAL */}
           <div>
-            <h2 className="mb-3 text-lg font-medium text-[var(--forest)]">
-              Promo code
-            </h2>
-
-            <input
-              type="text"
-              value={promoCode}
-              onChange={(event) =>
-                setPromoCode(event.target.value.toUpperCase())
-              }
-              maxLength={30}
-              placeholder="Enter promo code (optional)"
-              className="w-full rounded-lg border border-gray-300 p-3 uppercase"
-            />
+            <label className="block text-sm font-medium text-gray-700">
+              Promo code <span className="font-normal text-gray-400">(optional)</span>
+              <input
+                type="text"
+                value={promoCode}
+                onChange={(event) =>
+                  setPromoCode(event.target.value.toUpperCase())
+                }
+                maxLength={30}
+                placeholder="Enter promo code"
+                className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal uppercase outline-none focus:border-[var(--forest)] sm:mt-2 sm:p-3 sm:text-base"
+              />
+            </label>
           </div>
 
           {/* Error */}
@@ -367,23 +382,11 @@ export default function BookingPage() {
             </p>
           )}
 
-          {/* NEXT BUTTON */}
-          <div className="mt-8 block w-full">
-            <button
-              type="submit"
-              disabled={loading}
-              style={{ display: "block", visibility: "visible" }}
-              className="min-h-14 w-full cursor-pointer rounded-full bg-forest px-6 py-4 text-base font-semibold text-white hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Creating booking..." : "NEXT"}
-            </button>
-          </div>
-
-          {/* Next */}
+          {/* Submit */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-[var(--forest)] px-6 py-4 text-sm font-medium text-white transition hover:bg-[var(--forest-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-full bg-forest px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-60 sm:py-4 sm:text-base"
           >
             {loading ? "Creating booking..." : "Next"}
           </button>

@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import Navbar from "@/components/navbar/Navbar";
 import { apiFetch } from "@/services/api";
 import { formatIndianDate } from "@/utils/date";
@@ -40,6 +41,7 @@ function isValidExpiry(value) {
 
 function PaymentContent() {
   const params = useSearchParams();
+  const router = useRouter();
   const bookingId = params.get("bookingId");
 
   const [booking, setBooking] = useState(null);
@@ -145,16 +147,16 @@ function PaymentContent() {
       const paymentDetails =
         paymentMethod === "UPI"
           ? {
-              paymentMethod: "UPI",
-              upiId: upiId.trim(),
-            }
+            paymentMethod: "UPI",
+            upiId: upiId.trim(),
+          }
           : {
-              paymentMethod: "CARD",
-              cardholderName: card.cardholderName.trim(),
-              cardNumber: card.cardNumber.replace(/[\s-]/g, ""),
-              expiry: card.expiry,
-              cvv: card.cvv,
-            };
+            paymentMethod: "CARD",
+            cardholderName: card.cardholderName.trim(),
+            cardNumber: card.cardNumber.replace(/[\s-]/g, ""),
+            expiry: card.expiry,
+            cvv: card.cvv,
+          };
 
       const result = await apiFetch(
         `/payments/${payment.id}/demo-checkout`,
@@ -253,13 +255,27 @@ function PaymentContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--ivory)] px-5 pb-20 pt-32">
+    <main className="min-h-screen bg-[var(--ivory)] px-5 pb-20 pt-10 sm:pt-28 md:pt-32">
       <section className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1fr_0.8fr]">
         <div>
-          <h1 className="mt-3 font-[var(--font-display)] text-5xl text-[var(--forest)]">
+          <button
+            type="button"
+            onClick={() => {
+              if (window.history.length > 1) {
+                router.back();
+              } else {
+                router.push("/rooms");
+              }
+            }}
+            className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 transition hover:text-forest sm:mb-5 sm:text-sm"
+          >
+            <ChevronLeft size={16} />
+            Back
+          </button>
+
+          <h1 className="font-[var(--font-display)] text-4xl text-[var(--forest)] sm:text-5xl">
             Complete payment
           </h1>
-
           <form
             onSubmit={handlePayment}
             className="mt-8 space-y-6 rounded-2xl bg-white p-6 shadow-sm md:p-8"
@@ -273,11 +289,10 @@ function PaymentContent() {
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("UPI")}
-                  className={`rounded-xl border p-4 text-left ${
-                    paymentMethod === "UPI"
-                      ? "border-[var(--forest)] bg-green-50"
-                      : "border-gray-200"
-                  }`}
+                  className={`rounded-xl border p-4 text-left ${paymentMethod === "UPI"
+                    ? "border-[var(--forest)] bg-green-50"
+                    : "border-gray-200"
+                    }`}
                 >
                   <span className="block font-medium">UPI</span>
                   <span className="mt-1 block text-xs text-gray-500">
@@ -288,11 +303,10 @@ function PaymentContent() {
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("CARD")}
-                  className={`rounded-xl border p-4 text-left ${
-                    paymentMethod === "CARD"
-                      ? "border-[var(--forest)] bg-green-50"
-                      : "border-gray-200"
-                  }`}
+                  className={`rounded-xl border p-4 text-left ${paymentMethod === "CARD"
+                    ? "border-[var(--forest)] bg-green-50"
+                    : "border-gray-200"
+                    }`}
                 >
                   <span className="block font-medium">Card</span>
                   <span className="mt-1 block text-xs text-gray-500">
@@ -387,10 +401,6 @@ function PaymentContent() {
             >
               {loading ? "Processing payment..." : "Pay Now"}
             </button>
-
-            <p className="text-center text-xs text-gray-500">
-              Demo checkout only. No real money will be charged.
-            </p>
           </form>
         </div>
 

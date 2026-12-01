@@ -67,9 +67,8 @@ function StatusBadge({ status }) {
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[status] || "bg-gray-100 text-gray-600"
-      }`}
+      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${styles[status] || "bg-gray-100 text-gray-600"
+        }`}
     >
       {labels[status] || status?.replaceAll("_", " ")}
     </span>
@@ -86,7 +85,6 @@ function BookingCard({ booking, onCancel, onRequestOtp, onVerifyOtp }) {
   const [guestToken, setGuestToken] = useState("");
   const [demoOtp, setDemoOtp] = useState("");
   const [error, setError] = useState("");
-  const { resortName } = useSiteConfig();
 
   const roomNames = booking.items
     ?.map((item) => `${item.quantity} × ${item.roomType?.name || "Room"}`)
@@ -222,13 +220,23 @@ function BookingCard({ booking, onCancel, onRequestOtp, onVerifyOtp }) {
           </p>
 
           {!otpSent ? (
-            <button
-              onClick={handleRequestOtp}
-              disabled={requestingOtp}
-              className="mt-4 rounded-lg bg-coffee px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-            >
-              {requestingOtp ? "Sending OTP..." : "Verify with email OTP"}
-            </button>
+            <div className="mt-4 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <button
+                onClick={handleRequestOtp}
+                disabled={requestingOtp}
+                className="rounded-lg bg-coffee px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              >
+                {requestingOtp ? "Sending OTP..." : "Verify with email OTP"}
+              </button>
+
+              <button
+                onClick={() => setConfirming(false)}
+                disabled={cancelling || requestingOtp || verifyingOtp}
+                className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-muted"
+              >
+                Keep booking
+              </button>
+            </div>
           ) : !guestToken ? (
             <>
               <div className="mt-4 space-y-3">
@@ -254,8 +262,8 @@ function BookingCard({ booking, onCancel, onRequestOtp, onVerifyOtp }) {
                 />
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+              <div className="mt-3 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3">
                   <button
                     onClick={handleVerifyOtp}
                     disabled={verifyingOtp || otp.length !== 6}
@@ -267,7 +275,7 @@ function BookingCard({ booking, onCancel, onRequestOtp, onVerifyOtp }) {
                   <button
                     onClick={handleRequestOtp}
                     disabled={requestingOtp}
-                    className="text-sm text-muted underline disabled:opacity-60"
+                    className="py-1 text-center text-sm text-muted underline disabled:opacity-60 sm:py-0 sm:text-left"
                   >
                     {requestingOtp ? "Resending..." : "Resend OTP"}
                   </button>
@@ -288,37 +296,23 @@ function BookingCard({ booking, onCancel, onRequestOtp, onVerifyOtp }) {
                 Email verified successfully.
               </p>
 
-              <button
-                onClick={handleCancel}
-                disabled={cancelling}
-                className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
-              >
-                {cancelling ? "Cancelling..." : "Confirm cancellation"}
-              </button>
-            </div>
-          )}
+              <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <button
+                  onClick={handleCancel}
+                  disabled={cancelling}
+                  className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
+                >
+                  {cancelling ? "Cancelling..." : "Confirm cancellation"}
+                </button>
 
-          {!otpSent && (
-            <div className="mt-3 flex justify-end">
-              <button
-                onClick={() => setConfirming(false)}
-                disabled={cancelling || requestingOtp || verifyingOtp}
-                className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-muted"
-              >
-                Keep booking
-              </button>
-            </div>
-          )}
-
-          {otpSent && guestToken && (
-            <div className="mt-3 flex justify-end">
-              <button
-                onClick={() => setConfirming(false)}
-                disabled={cancelling}
-                className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-muted"
-              >
-                Keep booking
-              </button>
+                <button
+                  onClick={() => setConfirming(false)}
+                  disabled={cancelling}
+                  className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-muted"
+                >
+                  Keep booking
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -329,6 +323,7 @@ function BookingCard({ booking, onCancel, onRequestOtp, onVerifyOtp }) {
 
 export default function MyBookingsPage() {
   const router = useRouter();
+  const { resortName } = useSiteConfig();
 
   const {
     user,
@@ -439,46 +434,44 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-cream px-5 pb-20 pt-28 sm:px-10 lg:px-16">
+    <main className="min-h-screen bg-cream px-4 pb-20 pt-6 sm:px-10 sm:pt-10 lg:px-16 lg:pt-14">
       <div className="mx-auto max-w-5xl">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-wood">
-              {resortName}
-            </p>
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="mb-4 inline-flex items-center gap-2 rounded-xl border border-border bg-white/80 px-3.5 py-2 text-xs font-medium text-muted transition hover:bg-white hover:text-coffee sm:text-sm"
+        >
+          <ArrowLeft size={15} />
+          Back to home
+        </button>
 
-            <h1 className="mt-2 font-display text-3xl text-coffee sm:text-4xl">
-              My Bookings
-            </h1>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-wood">
+            {resortName}
+          </p>
 
-            <p className="mt-2 text-sm text-muted">
-              Manage your reservations and revisit your stays.
-            </p>
-          </div>
+          <h1 className="mt-1.5 font-display text-3xl text-coffee sm:mt-2 sm:text-4xl">
+            My Bookings
+          </h1>
 
-          <button
-            onClick={() => router.push("/")}
-            className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-muted hover:bg-white"
-          >
-            <ArrowLeft size={16} />
-            Back to home
-          </button>
+          <p className="mt-1.5 text-sm text-muted">
+            Manage your reservations and revisit your stays.
+          </p>
         </div>
 
-        <div className="mt-9 flex gap-2 overflow-x-auto border-b border-border">
+        <div className="mt-6 flex gap-1 overflow-x-auto border-b border-border sm:mt-8 sm:gap-2">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition ${
-                activeTab === tab.id
+              className={`shrink-0 border-b-2 px-3 py-2.5 text-xs font-medium transition sm:px-4 sm:py-3 sm:text-sm ${activeTab === tab.id
                   ? "border-coffee text-coffee"
                   : "border-transparent text-muted hover:text-coffee"
-              }`}
+                }`}
             >
               {tab.label}
 
-              <span className="ml-2 text-xs opacity-70">
+              <span className="ml-1.5 text-xs opacity-70 sm:ml-2">
                 {groupedBookings[tab.id].length}
               </span>
             </button>
