@@ -150,7 +150,7 @@ export default function RoomShowcase() {
     : null;
 
   return (
-    <section className="overflow-hidden bg-ivory pt-1 pb-8 sm:pt-4 sm:pb-10">
+    <section className="overflow-hidden bg-ivory pt-1 pb-4 sm:pt-0 sm:pb-4">
       <div className="mx-auto max-w-[1600px]">
         {/* Heading */}
         <div className="mb-4 px-6 sm:px-12 lg:px-0">

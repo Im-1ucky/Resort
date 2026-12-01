@@ -13,7 +13,7 @@ export default function ActivitiesSection() {
     : "#";
 
   return (
-    <section className="overflow-hidden bg-ivory pt-0 pb-16 sm:pb-20">
+    <section className="overflow-hidden bg-ivory pt-0 pb-10 sm:pb-15">
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-4 px-6 sm:px-12 lg:px-0">
           <p className="text-[13px] font-semibold tracking-[0.22em] text-wood">

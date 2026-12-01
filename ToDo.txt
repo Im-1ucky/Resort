@@ -1,2 +1,0 @@
-Frontend
-1. Make it good for mobile
