@@ -84,14 +84,14 @@ export default function EventsSection({ onEventEnquire }) {
             LIFE AT {resortName.toUpperCase()}
           </p>
 
-          <h2 className="mt-3 whitespace-nowrap font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-5xl">
+          <h2 className="mt-3 font-display text-3xl leading-tight text-forest sm:whitespace-nowrap sm:text-4xl lg:text-5xl">
             Where moments{" "}
             <span className="italic">come alive.</span>
           </h2>
         </div>
 
         {/* Event cards */}
-        <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-8 px-6 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
           {events.map((event) => (
             <EventCard
               key={event.id}

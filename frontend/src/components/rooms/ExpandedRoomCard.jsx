@@ -106,9 +106,9 @@ const amenityIcons = {
   Breakfast: Coffee,
   Balcony: Flower2,
   "Private Balcony": Flower2,
-  "Garden Access": Flower2,
-  "Pool Access": Waves,
-  "Bar Access": Wine,
+  "Garden": Flower2,
+  "Swimming Pool": Waves,
+  "Private Bar": Wine,
 };
 
 const inputClass =
@@ -117,7 +117,7 @@ const inputClass =
 const labelClass =
   "mb-1 block text-[9px] font-medium uppercase tracking-wider text-muted-light";
 
-//Full-screen image lightbox
+// Full-screen image lightbox
 
 function RoomImageLightbox({
   images,
@@ -243,11 +243,10 @@ function RoomImageLightbox({
                 emblaApi?.scrollTo(index);
               }}
               aria-label={`View image ${index + 1}`}
-              className={`h-2 rounded-full transition-all ${
-                activeIndex === index
-                  ? "w-6 bg-white"
-                  : "w-2 bg-white/50"
-              }`}
+              className={`h-2 rounded-full transition-all ${activeIndex === index
+                ? "w-6 bg-white"
+                : "w-2 bg-white/50"
+                }`}
             />
           ))}
         </div>
@@ -256,7 +255,7 @@ function RoomImageLightbox({
   );
 }
 
-//Expanded room card
+// Expanded room card
 
 export default function ExpandedRoomCard({ room, onClose }) {
   const {
@@ -310,6 +309,21 @@ export default function ExpandedRoomCard({ room, onClose }) {
     galleryRef.current?.scrollTo({ left: 0 });
   }, [room?.id]);
 
+  // Hide floating enquiry FAB while expanded room card is open.
+  useEffect(() => {
+    if (!room) return;
+
+    window.dispatchEvent(
+      new CustomEvent("toggle-enquiry-fab", { detail: { hidden: true } })
+    );
+
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent("toggle-enquiry-fab", { detail: { hidden: false } })
+      );
+    };
+  }, [room]);
+
   // Escape closes the lightbox first, then the room modal.
   useEffect(() => {
     if (!room) return;
@@ -327,17 +341,24 @@ export default function ExpandedRoomCard({ room, onClose }) {
     };
   }, [room, onClose, lightboxOpen]);
 
-  // Prevent background scrolling while the lightbox is open.
+  // Prevent background scrolling while the expanded room modal is open.
   useEffect(() => {
-    if (!lightboxOpen) return;
+    if (!room) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const html = document.documentElement;
+    const body = document.body;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
     };
-  }, [lightboxOpen]);
+  }, [room]);
 
   if (!room) return null;
 
@@ -509,7 +530,7 @@ export default function ExpandedRoomCard({ room, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-2 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 p-2 backdrop-blur-sm sm:p-5"
       onClick={onClose}
     >
       <div
@@ -593,11 +614,10 @@ export default function ExpandedRoomCard({ room, onClose }) {
                   type="button"
                   onClick={() => goToImage(index)}
                   aria-label={`View image ${index + 1}`}
-                  className={`h-2 rounded-full transition-all ${
-                    activeImage === index
-                      ? "w-6 bg-white"
-                      : "w-2 bg-white/60"
-                  }`}
+                  className={`h-2 rounded-full transition-all ${activeImage === index
+                    ? "w-6 bg-white"
+                    : "w-2 bg-white/60"
+                    }`}
                 />
               ))}
             </div>
@@ -605,9 +625,8 @@ export default function ExpandedRoomCard({ room, onClose }) {
         </div>
 
         {/* Scrollable room content */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="grid gap-4 p-4 sm:gap-6 sm:p-7 md:grid-cols-[1.3fr_0.7fr] lg:gap-8 lg:p-9">
-
             {/* Room information */}
             <div>
               <h2 className="font-display text-2xl text-forest sm:text-4xl">
@@ -744,7 +763,6 @@ export default function ExpandedRoomCard({ room, onClose }) {
 
             {/* Booking and pricing panel */}
             <aside className="h-fit rounded-xl border border-border bg-white p-4 sm:p-[18px]">
-
               {/* Date and guest selectors: desktop only */}
               <div className="hidden md:block">
                 <div className="grid grid-cols-2 gap-x-3 gap-y-2">

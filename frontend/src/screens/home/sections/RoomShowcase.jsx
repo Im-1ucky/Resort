@@ -141,12 +141,12 @@ export default function RoomShowcase() {
   // Preserve room metadata when adding availability data.
   const expandedRoom = selectedRoom
     ? {
-        ...selectedRoom,
-        ...(availability.find(
-          (item) => item.id === selectedRoom.id
-        ) || {}),
-        amenities: selectedRoom.amenities || [],
-      }
+      ...selectedRoom,
+      ...(availability.find(
+        (item) => item.id === selectedRoom.id
+      ) || {}),
+      amenities: selectedRoom.amenities || [],
+    }
     : null;
 
   return (
@@ -158,7 +158,7 @@ export default function RoomShowcase() {
             STAY WITH US
           </p>
 
-          <h2 className="mt-3 whitespace-nowrap font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-5xl">
+          <h2 className="mt-3 font-display text-3xl leading-tight text-forest sm:whitespace-nowrap sm:text-4xl lg:text-5xl">
             Find your place{" "}
             <span className="italic">in the hills.</span>
           </h2>

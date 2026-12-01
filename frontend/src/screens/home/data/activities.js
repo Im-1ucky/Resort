@@ -60,18 +60,6 @@ export const activities = [
     price: "Free entry.",
   },
   {
-    id: "kemmanagundi",
-    title: "Kemmanagundi",
-    latitude: 13.5473,
-    longitude: 75.7529,
-    x: 46,
-    y: 30,
-    image: "/images/activities/kemmanagundi.jpg",
-    description:
-      "A charming hill station surrounded by thick forests, mountain streams and beautiful valley views. Kemmanagundi is known for its pleasant climate, ornamental gardens and scenic viewpoints. Take a relaxing walk through the gardens or explore the surrounding mountain trails.",
-    price: "Entry is free, garden entry may cost around ₹15-₹20.",
-  },
-  {
     id: "z-point",
     title: "Z Point",
     latitude: 13.55406,
