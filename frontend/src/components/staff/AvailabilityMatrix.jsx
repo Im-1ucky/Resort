@@ -122,16 +122,13 @@ export default function AvailabilityMatrix() {
   const dates = matrix?.dates || [];
 
   return (
-    <div className="mt-8 space-y-6">
+    <div className="space-y-6 lg:mt-8">
       {/* Header & Legend */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-display text-3xl text-forest">
             Availability Calender
           </h2>
-          <p className="mt-1 text-xs text-stone-500">
-            Click any Booked or Locked slot to inspect guest and reservation details.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs">
@@ -310,11 +307,10 @@ export default function AvailabilityMatrix() {
                     {selectedSlot.roomNumber}
                   </h3>
                   <span
-                    className={`rounded px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white ${
-                      selectedSlot.status === "LOCKED"
-                        ? "bg-amber-500"
-                        : "bg-red-600"
-                    }`}
+                    className={`rounded px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white ${selectedSlot.status === "LOCKED"
+                      ? "bg-amber-500"
+                      : "bg-red-600"
+                      }`}
                   >
                     {selectedSlot.status === "LOCKED"
                       ? "LOCKED · PAYMENT PENDING"

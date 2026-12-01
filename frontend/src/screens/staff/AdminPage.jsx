@@ -15,6 +15,7 @@ import {
   Trash2,
   Search,
   X,
+  Menu,
   ChevronLeft,
   ChevronRight,
   TicketPercent,
@@ -100,6 +101,24 @@ function StatCard({ title, value, detail, icon: Icon }) {
   );
 }
 
+function GlobalRefreshButton({ onClick, refreshing }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={refreshing}
+      title="Refresh"
+      aria-label="Refresh workspace"
+      className="grid size-10 shrink-0 place-items-center rounded-full bg-coffee text-white transition hover:bg-wood disabled:opacity-50"
+    >
+      <RefreshCw
+        size={16}
+        className={refreshing ? "animate-spin" : ""}
+      />
+    </button>
+  );
+}
+
 export default function AdminDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const router = useRouter();
@@ -108,6 +127,8 @@ export default function AdminDashboardPage() {
   const [brandName, setBrandName] = useState(resortName);
   const [savingBrand, setSavingBrand] = useState(false);
   const [brandMessage, setBrandMessage] = useState({ type: "", text: "" });
+
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const [editingRoomId, setEditingRoomId] = useState(null);
   const [editingRoomNumber, setEditingRoomNumber] = useState("");
@@ -155,6 +176,30 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     setBrandName(resortName);
   }, [resortName]);
+
+  // Lock background scroll and allow Escape when mobile drawer is open.
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        setMobileDrawerOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileDrawerOpen]);
 
   async function saveResortName(event) {
     event.preventDefault();
@@ -271,42 +316,42 @@ export default function AdminDashboardPage() {
   }, []);
 
   const loadInventory = useCallback(async () => {
-      const [typesData, roomsData, ratesData] = await Promise.all([
-        apiFetch("/room-types"),
-        apiFetch("/rooms"),
-        apiFetch("/rates"),
-      ]);
+    const [typesData, roomsData, ratesData] = await Promise.all([
+      apiFetch("/room-types"),
+      apiFetch("/rooms"),
+      apiFetch("/rates"),
+    ]);
 
-      const types = typesData.roomTypes || [];
-      const physicalRooms = roomsData.rooms || [];
-      const rates = ratesData.rates || [];
+    const types = typesData.roomTypes || [];
+    const physicalRooms = roomsData.rooms || [];
+    const rates = ratesData.rates || [];
 
-      const latestPriceByType = {};
-      for (const rate of rates) {
-        if (rate.roomTypeId) {
-          latestPriceByType[rate.roomTypeId] = String(Number(rate.price));
-        }
+    const latestPriceByType = {};
+    for (const rate of rates) {
+      if (rate.roomTypeId) {
+        latestPriceByType[rate.roomTypeId] = String(Number(rate.price));
       }
+    }
 
-      setRoomTypes(types);
-      setRooms(physicalRooms);
+    setRoomTypes(types);
+    setRooms(physicalRooms);
 
-      setCategoryEdits(
-        Object.fromEntries(
-          types.map((type) => [
-            type.id,
-            {
-              area: type.area == null ? "" : String(type.area),
-              amenities: (type.amenities || []).join(", "),
-              roomPrefix: type.roomPrefix || "",
-              startingNumber: String(type.startingNumber ?? 101),
-              price: latestPriceByType[type.id] ?? "",
-              maxGuests: String(type.maxGuests),
-            },
-          ])
-        )
-      );
-    }, []);
+    setCategoryEdits(
+      Object.fromEntries(
+        types.map((type) => [
+          type.id,
+          {
+            area: type.area == null ? "" : String(type.area),
+            amenities: (type.amenities || []).join(", "),
+            roomPrefix: type.roomPrefix || "",
+            startingNumber: String(type.startingNumber ?? 101),
+            price: latestPriceByType[type.id] ?? "",
+            maxGuests: String(type.maxGuests),
+          },
+        ])
+      )
+    );
+  }, []);
 
   // Fetch bookings from the backend, 10 at a time.
   const loadBookings = useCallback(async () => {
@@ -475,77 +520,77 @@ export default function AdminDashboardPage() {
     }
   }
 
-    async function saveStaffMember(id) {
-      const draft = staffEdits[id];
-      if (!draft) return;
-      setStaffMessage({ type: "", text: "" });
+  async function saveStaffMember(id) {
+    const draft = staffEdits[id];
+    if (!draft) return;
+    setStaffMessage({ type: "", text: "" });
 
-      try {
-        await apiFetch(`/staff/${id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            name: draft.name,
-            email: draft.email,
-            phone: draft.phone.trim() || null,
-            role: draft.role,
-          }),
-        });
-        setStaffMessage({ type: "success", text: "Staff details updated." });
-        await loadStaff();
-      } catch (err) {
-        setStaffMessage({ type: "error", text: err.message });
-      }
+    try {
+      await apiFetch(`/staff/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: draft.name,
+          email: draft.email,
+          phone: draft.phone.trim() || null,
+          role: draft.role,
+        }),
+      });
+      setStaffMessage({ type: "success", text: "Staff details updated." });
+      await loadStaff();
+    } catch (err) {
+      setStaffMessage({ type: "error", text: err.message });
     }
+  }
 
-    async function toggleStaffActive(member) {
-      setStaffMessage({ type: "", text: "" });
-      try {
-        await apiFetch(`/staff/${member.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ isActive: !member.isActive }),
-        });
-        await loadStaff();
-      } catch (err) {
-        setStaffMessage({ type: "error", text: err.message });
-      }
+  async function toggleStaffActive(member) {
+    setStaffMessage({ type: "", text: "" });
+    try {
+      await apiFetch(`/staff/${member.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isActive: !member.isActive }),
+      });
+      await loadStaff();
+    } catch (err) {
+      setStaffMessage({ type: "error", text: err.message });
     }
+  }
 
-    async function handleAdminPasswordReset(event) {
-      event.preventDefault();
-      if (!resetTarget) return;
-      setStaffMessage({ type: "", text: "" });
+  async function handleAdminPasswordReset(event) {
+    event.preventDefault();
+    if (!resetTarget) return;
+    setStaffMessage({ type: "", text: "" });
 
-      try {
-        await apiFetch(`/staff/${resetTarget.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ password: resetPasswordValue }),
-        });
-        setStaffMessage({
-          type: "success",
-          text: `Password updated for ${resetTarget.name}.`,
-        });
-        setResetTarget(null);
-        setResetPasswordValue("");
-      } catch (err) {
-        setStaffMessage({ type: "error", text: err.message });
-      }
+    try {
+      await apiFetch(`/staff/${resetTarget.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ password: resetPasswordValue }),
+      });
+      setStaffMessage({
+        type: "success",
+        text: `Password updated for ${resetTarget.name}.`,
+      });
+      setResetTarget(null);
+      setResetPasswordValue("");
+    } catch (err) {
+      setStaffMessage({ type: "error", text: err.message });
     }
+  }
 
-    async function deleteStaffMember(member) {
-      const confirmed = window.confirm(
-        `Permanently delete staff account "${member.name}" (${member.email})?`
-      );
-      if (!confirmed) return;
+  async function deleteStaffMember(member) {
+    const confirmed = window.confirm(
+      `Permanently delete staff account "${member.name}" (${member.email})?`
+    );
+    if (!confirmed) return;
 
-      setStaffMessage({ type: "", text: "" });
-      try {
-        await apiFetch(`/staff/${member.id}`, { method: "DELETE" });
-        setStaffMessage({ type: "success", text: "Staff account deleted." });
-        await loadStaff();
-      } catch (err) {
-        setStaffMessage({ type: "error", text: err.message });
-      }
+    setStaffMessage({ type: "", text: "" });
+    try {
+      await apiFetch(`/staff/${member.id}`, { method: "DELETE" });
+      setStaffMessage({ type: "success", text: "Staff account deleted." });
+      await loadStaff();
+    } catch (err) {
+      setStaffMessage({ type: "error", text: err.message });
     }
+  }
 
   useEffect(() => {
     if (!authLoading && user?.role === "ADMIN") {
@@ -916,9 +961,104 @@ export default function AdminDashboardPage() {
     );
   }
 
+  const activeNavItem =
+    navigation.find((item) => item.id === activeSection) || navigation[0];
+
   return (
     <main className="min-h-screen bg-ivory text-coffee lg:flex">
-      <aside className="flex w-full shrink-0 flex-col border-b border-border bg-white lg:sticky lg:top-0 lg:h-screen lg:w-[260px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+      {/* Mobile-only top bar */}
+      <div className="flex items-center justify-between border-b border-border bg-white px-4 py-3 lg:hidden">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            aria-label="Back to Home"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-stone-500 transition hover:text-forest"
+          >
+            <ChevronLeft size={15} />
+          </button>
+
+          <span className="text-xs font-semibold uppercase tracking-wider text-forest">
+            {activeNavItem.label}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileDrawerOpen(true)}
+          aria-label="Open navigation menu"
+          className="grid size-8 place-items-center text-forest"
+        >
+          <Menu size={20} />
+        </button>
+      </div>
+
+      {/* Mobile-only slide-over drawer */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+
+          <aside className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-4">
+              <div>
+                <p className="text-xs font-semibold text-forest">{user.name}</p>
+                <p className="mt-0.5 text-[9px] tracking-widest text-wood">
+                  {user.role}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Close navigation menu"
+                className="grid size-8 place-items-center text-stone-500 hover:text-forest"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+              {navigation.map(({ id, label, icon: Icon }) => (
+                <button
+                  type="button"
+                  key={id}
+                  onClick={() => {
+                    setActiveSection(id);
+                    setMobileDrawerOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-3 px-4 py-3 text-left text-xs transition ${activeSection === id
+                    ? "bg-forest text-white"
+                    : "text-stone-500 hover:bg-ivory hover:text-forest"
+                    }`}
+                >
+                  <Icon size={17} />
+                  {label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="border-t border-border-subtle p-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  logout();
+                }}
+                className="flex items-center gap-2 text-xs text-stone-500 transition hover:text-red-600"
+              >
+                <LogOut size={15} />
+                Sign out
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop sidebar */}
+      <aside className="hidden w-full shrink-0 flex-col border-b border-border bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[260px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <nav className="flex gap-2 overflow-x-auto p-4 lg:flex-1 lg:flex-col">
           <button
             onClick={() => router.push("/")}
@@ -932,11 +1072,10 @@ export default function AdminDashboardPage() {
             <button
               key={id}
               onClick={() => setActiveSection(id)}
-              className={`flex shrink-0 items-center gap-3 px-4 py-3 text-left text-xs transition ${
-                activeSection === id
-                  ? "bg-forest text-white"
-                  : "text-stone-500 hover:bg-ivory hover:text-forest"
-              }`}
+              className={`flex shrink-0 items-center gap-3 px-4 py-3 text-left text-xs transition ${activeSection === id
+                ? "bg-forest text-white"
+                : "text-stone-500 hover:bg-ivory hover:text-forest"
+                }`}
             >
               <Icon size={17} />
               {label}
@@ -964,88 +1103,70 @@ export default function AdminDashboardPage() {
       </aside>
 
       <section className="min-w-0 flex-1 px-5 py-7 sm:px-8 lg:px-12 lg:py-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-7">
-          <div>
-            <h1 className="mt-2 font-display text-4xl text-forest">
-              Welcome back, {user.name}.
-            </h1>
-          </div>
-
-          <button
-            onClick={refresh}
-            disabled={loading}
-            title="Refresh"
-            aria-label="Refresh dashboard"
-            className="grid size-11 place-items-center rounded-full bg-coffee text-white transition hover:bg-wood disabled:opacity-50"
-          >
-            <RefreshCw
-              size={17}
-              className={loading ? "animate-spin" : ""}
-            />
-          </button>
-        </header>
-
         {loading ? (
           <div className="py-24 text-center text-sm text-stone-500">
             Loading workspace...
           </div>
         ) : activeSection === "overview" ? (
-            <div className="mt-8">
+          <div className="space-y-8">
             {/* Resort branding */}
-          <div className="mb-8 border border-border bg-white p-5">
-            <div className="mb-4">
-              <h2 className="font-display text-2xl text-forest">
-                Resort identity
-              </h2>
-              <p className="mt-1 text-[11px] text-stone-400">
-                Displayed across the navigation bar, footer, guest emails and page titles.
-              </p>
-            </div>
-            {brandMessage.text && (
-              <p
-                className={`mb-4 border p-3 text-xs ${
-                  brandMessage.type === "error"
+            <div className="border border-border bg-white p-5">
+              <div className="mb-4 flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-2xl text-forest">
+                    Resort name
+                  </h2>
+                </div>
+
+                <GlobalRefreshButton onClick={refresh} refreshing={loading} />
+              </div>
+
+              {brandMessage.text && (
+                <p
+                  className={`mb-4 border p-3 text-xs ${brandMessage.type === "error"
                     ? "border-red-200 bg-red-50 text-red-700"
                     : "border-green-200 bg-green-50 text-green-800"
-                }`}
+                    }`}
+                >
+                  {brandMessage.text}
+                </p>
+              )}
+
+              <form
+                onSubmit={saveResortName}
+                className="flex flex-col gap-3 sm:flex-row sm:items-end"
               >
-                {brandMessage.text}
-              </p>
-            )}
-            <form
-              onSubmit={saveResortName}
-              className="flex flex-col gap-3 sm:flex-row sm:items-end"
-            >
-              <div className="min-w-0 flex-1">
-                <label className="mb-2 block text-xs font-semibold">
-                  Resort display name
-                </label>
-                <input
-                  required
-                  type="text"
-                  minLength={2}
-                  maxLength={60}
-                  value={brandName}
-                  onChange={(event) => setBrandName(event.target.value)}
-                  placeholder="e.g. The Estate"
-                  className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={
-                  savingBrand ||
-                  !brandName.trim() ||
-                  brandName.trim() === resortName
-                }
-                className="flex h-11 items-center justify-center gap-2 bg-forest px-6 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50"
-              >
-                <Save size={14} />
-                {savingBrand ? "Saving..." : "Save name"}
-              </button>
-            </form>
-          </div>
-          {/* Operational overview statistics */}
+                <div className="min-w-0 flex-1">
+                  <label className="mb-2 block text-xs font-medium">
+                    Display name
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    minLength={2}
+                    maxLength={60}
+                    value={brandName}
+                    onChange={(event) => setBrandName(event.target.value)}
+                    placeholder="e.g. The Estate"
+                    className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={
+                    savingBrand ||
+                    !brandName.trim() ||
+                    brandName.trim() === resortName
+                  }
+                  className="flex h-11 items-center justify-center gap-2 bg-forest px-6 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50"
+                >
+                  <Save size={14} />
+                  {savingBrand ? "Saving..." : "Save name"}
+                </button>
+              </form>
+            </div>
+
+            {/* Operational overview statistics */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 title="Room categories"
@@ -1079,17 +1200,15 @@ export default function AdminDashboardPage() {
             {/* Bookings */}
             <div className="mt-10">
               <div className="border border-border bg-white">
-                <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 sm:flex-row sm:items-center">
-                  <div>
+                <div className="flex items-center justify-between gap-4 border-b border-border-subtle p-5">
+                  <div className="min-w-0">
                     <h2 className="font-display text-2xl text-forest">
                       Bookings
                     </h2>
-
                     <p className="mt-1 text-[10px] text-stone-400">
                       {bookingPagination.total} total reservations
                     </p>
                   </div>
-
                   <button
                     onClick={() =>
                       setBookingSearchOpen((open) => !open)
@@ -1104,7 +1223,7 @@ export default function AdminDashboardPage() {
                         ? "Close search"
                         : "Search bookings"
                     }
-                    className="grid size-10 place-items-center rounded-full bg-forest text-white transition hover:bg-forest-dark"
+                    className="grid size-10 shrink-0 place-items-center rounded-full bg-forest text-white transition hover:bg-forest-dark"
                   >
                     {bookingSearchOpen ? (
                       <X size={17} />
@@ -1266,11 +1385,10 @@ export default function AdminDashboardPage() {
                                     ? "page"
                                     : undefined
                                 }
-                                className={`grid size-9 place-items-center border text-xs transition ${
-                                  bookingPage === page
-                                    ? "border-forest bg-forest text-white"
-                                    : "border-border text-coffee hover:bg-ivory"
-                                }`}
+                                className={`grid size-9 place-items-center border text-xs transition ${bookingPage === page
+                                  ? "border-forest bg-forest text-white"
+                                  : "border-border text-coffee hover:bg-ivory"
+                                  }`}
                               >
                                 {page}
                               </button>
@@ -1303,369 +1421,394 @@ export default function AdminDashboardPage() {
                 )}
               </div>
             </div>
-            </div>
-            ) : activeSection === "sales" ? (
-            <SalesAnalytics />
-          ) : activeSection === "matrix" ? (
-            <AvailabilityMatrix />
-          ) : activeSection === "enquiries" ? (
-            <EnquiryInbox showRefresh={false} />
-          ) : activeSection === "promos" ? (
-            <PromoCodes />
-          ) : activeSection === "staff" ? (
-                      <div className="mt-8 space-y-10">
-                        {staffMessage.text && (
-                          <p
-                            className={`border p-4 text-xs ${
-                              staffMessage.type === "error"
-                                ? "border-red-200 bg-red-50 text-red-700"
-                                : "border-green-200 bg-green-50 text-green-800"
-                            }`}
-                          >
-                            {staffMessage.text}
-                          </p>
-                        )}
+          </div>
+        ) : activeSection === "sales" ? (
+          <SalesAnalytics
+            onRefresh={refresh}
+            refreshing={loading}
+            refreshButton={
+              <GlobalRefreshButton onClick={refresh} refreshing={loading} />
+            }
+          />
+        ) : activeSection === "matrix" ? (
+          <AvailabilityMatrix
+            onRefresh={refresh}
+            refreshing={loading}
+            refreshButton={
+              <GlobalRefreshButton onClick={refresh} refreshing={loading} />
+            }
+          />
+        ) : activeSection === "enquiries" ? (
+          <EnquiryInbox
+            showRefresh={false}
+            onRefresh={refresh}
+            refreshing={loading}
+            refreshButton={
+              <GlobalRefreshButton onClick={refresh} refreshing={loading} />
+            }
+          />
+        ) : activeSection === "promos" ? (
+          <PromoCodes
+            onRefresh={refresh}
+            refreshing={loading}
+            refreshButton={
+              <GlobalRefreshButton onClick={refresh} refreshing={loading} />
+            }
+          />
+        ) : activeSection === "staff" ? (
+          <div className="space-y-10">
+            {staffMessage.text && (
+              <p
+                className={`border p-4 text-xs ${staffMessage.type === "error"
+                  ? "border-red-200 bg-red-50 text-red-700"
+                  : "border-green-200 bg-green-50 text-green-800"
+                  }`}
+              >
+                {staffMessage.text}
+              </p>
+            )}
 
-                        {/* Create staff account */}
-                        <section>
-                          <div className="mb-5">
-                            <h2 className="font-display text-2xl text-forest">
-                              Add staff account
-                            </h2>
-                          </div>
+            {/* Create staff account */}
+            <section>
+              <div className="mb-5 flex items-center justify-between gap-4">
+                <h2 className="font-display text-2xl text-forest">
+                  Add staff account
+                </h2>
+                <GlobalRefreshButton onClick={refresh} refreshing={loading} />
+              </div>
 
-                          <form
-                            onSubmit={createStaffMember}
-                            className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-2 lg:grid-cols-5"
-                          >
-                            <div>
-                              <label className="mb-2 block text-xs font-semibold">Full name</label>
-                              <input
-                                required
-                                type="text"
-                                placeholder="e.g. Ananya Rao"
-                                value={newStaff.name}
-                                onChange={(e) => setNewStaff((s) => ({ ...s, name: e.target.value }))}
-                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
-                              />
-                            </div>
+              <form
+                onSubmit={createStaffMember}
+                className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-2 lg:grid-cols-5"
+              >
+                <div>
+                  <label className="mb-2 block text-xs font-semibold">Full name</label>
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. Ananya Rao"
+                    value={newStaff.name}
+                    onChange={(e) => setNewStaff((s) => ({ ...s, name: e.target.value }))}
+                    className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
+                  />
+                </div>
 
-                            <div>
-                              <label className="mb-2 block text-xs font-semibold">Email</label>
-                              <input
-                                required
-                                type="email"
-                                placeholder="ananya@resort.in"
-                                value={newStaff.email}
-                                onChange={(e) => setNewStaff((s) => ({ ...s, email: e.target.value }))}
-                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
-                              />
-                            </div>
+                <div>
+                  <label className="mb-2 block text-xs font-semibold">Email</label>
+                  <input
+                    required
+                    type="email"
+                    placeholder="ananya@resort.in"
+                    value={newStaff.email}
+                    onChange={(e) => setNewStaff((s) => ({ ...s, email: e.target.value }))}
+                    className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
+                  />
+                </div>
 
-                            <div>
-                              <label className="mb-2 block text-xs font-semibold">Phone (optional)</label>
-                              <input
-                                type="tel"
-                                placeholder="+919876543210"
-                                value={newStaff.phone}
-                                onChange={(e) => setNewStaff((s) => ({ ...s, phone: e.target.value }))}
-                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
-                              />
-                            </div>
+                <div>
+                  <label className="mb-2 block text-xs font-semibold">Phone (optional)</label>
+                  <input
+                    type="tel"
+                    placeholder="+919876543210"
+                    value={newStaff.phone}
+                    onChange={(e) => setNewStaff((s) => ({ ...s, phone: e.target.value }))}
+                    className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
+                  />
+                </div>
 
-                            <div>
-                              <label className="mb-2 block text-xs font-semibold">Role</label>
-                              <select
-                                value={newStaff.role}
-                                onChange={(e) => setNewStaff((s) => ({ ...s, role: e.target.value }))}
-                                className="h-11 w-full border border-border bg-white px-3 text-sm outline-none focus:border-forest"
-                              >
-                                <option value="RESERVATIONS">Reservations</option>
-                                <option value="SALES">Sales</option>
-                                <option value="GM">General Manager</option>
-                                <option value="ADMIN">Admin</option>
-                              </select>
-                            </div>
+                <div>
+                  <label className="mb-2 block text-xs font-semibold">Role</label>
+                  <select
+                    value={newStaff.role}
+                    onChange={(e) => setNewStaff((s) => ({ ...s, role: e.target.value }))}
+                    className="h-11 w-full border border-border bg-white px-3 text-sm outline-none focus:border-forest"
+                  >
+                    <option value="RESERVATIONS">Reservations</option>
+                    <option value="SALES">Sales</option>
+                    <option value="GM">General Manager</option>
+                    <option value="ADMIN">Admin</option>
+                  </select>
+                </div>
 
-                            <div>
-                              <label className="mb-2 block text-xs font-semibold">Initial password</label>
-                              <input
-                                required
-                                type="password"
-                                minLength={8}
-                                placeholder="Min 8 characters"
-                                value={newStaff.password}
-                                onChange={(e) => setNewStaff((s) => ({ ...s, password: e.target.value }))}
-                                className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
-                              />
-                            </div>
+                <div>
+                  <label className="mb-2 block text-xs font-semibold">Initial password</label>
+                  <input
+                    required
+                    type="password"
+                    minLength={8}
+                    placeholder="Min 8 characters"
+                    value={newStaff.password}
+                    onChange={(e) => setNewStaff((s) => ({ ...s, password: e.target.value }))}
+                    className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
+                  />
+                </div>
 
-                            <button
-                              type="submit"
-                              disabled={savingStaff}
-                              className="flex h-11 items-center justify-center gap-2 bg-forest px-5 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50 sm:col-span-2 lg:col-span-5"
+                <button
+                  type="submit"
+                  disabled={savingStaff}
+                  className="flex h-11 items-center justify-center gap-2 bg-forest px-5 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50 sm:col-span-2 lg:col-span-5"
+                >
+                  <Plus size={15} />
+                  {savingStaff ? "Creating..." : "Create staff account"}
+                </button>
+              </form>
+            </section>
+
+            {/* Admin password reset panel */}
+            {resetTarget && (
+              <section className="border border-forest/30 bg-white p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="font-display text-xl text-forest">
+                    Reset password for {resetTarget.name}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResetTarget(null);
+                      setResetPasswordValue("");
+                    }}
+                    className="text-stone-400 hover:text-coffee"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                <form onSubmit={handleAdminPasswordReset} className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    required
+                    type="password"
+                    minLength={8}
+                    placeholder="Enter new password (min 8 characters)"
+                    value={resetPasswordValue}
+                    onChange={(e) => setResetPasswordValue(e.target.value)}
+                    className="h-11 flex-1 border border-border px-3 text-sm outline-none focus:border-forest"
+                  />
+                  <button
+                    type="submit"
+                    className="h-11 bg-forest px-6 text-xs font-semibold text-white transition hover:bg-forest-dark"
+                  >
+                    Set new password
+                  </button>
+                </form>
+              </section>
+            )}
+
+            {/* Staff directory */}
+            <section>
+              <div className="mb-5">
+                <h2 className="font-display text-2xl text-forest">
+                  Staff accounts
+                </h2>
+              </div>
+
+              <div className="overflow-x-auto border border-border bg-white">
+                <table className="w-full min-w-[780px] text-left">
+                  <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
+                    <tr>
+                      <th className="px-5 py-4">Name</th>
+                      <th className="px-5 py-4">Email</th>
+                      <th className="px-5 py-4">Phone</th>
+                      <th className="px-5 py-4">Role</th>
+                      <th className="px-5 py-4">Status</th>
+                      <th className="px-5 py-4">Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {staffList.map((member) => {
+                      const edit = staffEdits[member.id] || member;
+                      const isSelf = member.id === user.id;
+
+                      return (
+                        <tr key={member.id} className="border-b border-border-subtle last:border-0">
+                          <td className="px-5 py-4">
+                            <input
+                              type="text"
+                              value={edit.name}
+                              onChange={(e) =>
+                                setStaffEdits((prev) => ({
+                                  ...prev,
+                                  [member.id]: { ...edit, name: e.target.value },
+                                }))
+                              }
+                              className="w-40 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+                            />
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <input
+                              type="email"
+                              value={edit.email}
+                              onChange={(e) =>
+                                setStaffEdits((prev) => ({
+                                  ...prev,
+                                  [member.id]: { ...edit, email: e.target.value },
+                                }))
+                              }
+                              className="w-48 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+                            />
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <input
+                              type="tel"
+                              placeholder="—"
+                              value={edit.phone}
+                              onChange={(e) =>
+                                setStaffEdits((prev) => ({
+                                  ...prev,
+                                  [member.id]: { ...edit, phone: e.target.value },
+                                }))
+                              }
+                              className="w-36 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
+                            />
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <select
+                              value={edit.role}
+                              onChange={(e) =>
+                                setStaffEdits((prev) => ({
+                                  ...prev,
+                                  [member.id]: { ...edit, role: e.target.value },
+                                }))
+                              }
+                              className="border border-border bg-white px-2.5 py-1.5 text-xs outline-none focus:border-forest"
                             >
-                              <Plus size={15} />
-                              {savingStaff ? "Creating..." : "Create staff account"}
-                            </button>
-                          </form>
-                        </section>
+                              <option value="RESERVATIONS">RESERVATIONS</option>
+                              <option value="SALES">SALES</option>
+                              <option value="GM">GM</option>
+                              <option value="ADMIN">ADMIN</option>
+                            </select>
+                          </td>
 
-                        {/* Admin password reset panel */}
-                        {resetTarget && (
-                          <section className="border border-forest/30 bg-white p-5">
-                            <div className="mb-4 flex items-center justify-between">
-                              <h3 className="font-display text-xl text-forest">
-                                Reset password for {resetTarget.name}
-                              </h3>
+                          <td className="px-5 py-4">
+                            <button
+                              type="button"
+                              onClick={() => toggleStaffActive(member)}
+                              className={`text-[10px] font-semibold underline-offset-2 hover:underline ${member.isActive ? "text-green-700" : "text-amber-700"
+                                }`}
+                            >
+                              {member.isActive ? "Active" : "Inactive"}
+                            </button>
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => saveStaffMember(member.id)}
+                                title="Save changes"
+                                className="flex items-center gap-1 text-xs font-semibold text-forest hover:text-wood"
+                              >
+                                <Save size={14} />
+                                Save
+                              </button>
+
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setResetTarget(null);
+                                  setResetTarget(member);
                                   setResetPasswordValue("");
                                 }}
-                                className="text-stone-400 hover:text-coffee"
+                                title="Reset password"
+                                className="text-wood hover:text-forest"
                               >
-                                <X size={16} />
+                                <KeyRound size={15} />
                               </button>
+
+                              {!isSelf && (
+                                <button
+                                  type="button"
+                                  onClick={() => deleteStaffMember(member)}
+                                  title="Delete account"
+                                  className="text-red-500 hover:text-red-700"
+                                >
+                                  <Trash2 size={15} />
+                                </button>
+                              )}
                             </div>
-
-                            <form onSubmit={handleAdminPasswordReset} className="flex flex-col gap-3 sm:flex-row">
-                              <input
-                                required
-                                type="password"
-                                minLength={8}
-                                placeholder="Enter new password (min 8 characters)"
-                                value={resetPasswordValue}
-                                onChange={(e) => setResetPasswordValue(e.target.value)}
-                                className="h-11 flex-1 border border-border px-3 text-sm outline-none focus:border-forest"
-                              />
-                              <button
-                                type="submit"
-                                className="h-11 bg-forest px-6 text-xs font-semibold text-white transition hover:bg-forest-dark"
-                              >
-                                Set new password
-                              </button>
-                            </form>
-                          </section>
-                        )}
-
-                        {/* Staff directory */}
-                        <section>
-                          <div className="mb-5">
-                            <h2 className="font-display text-2xl text-forest">
-                              Staff accounts
-                            </h2>
-                          </div>
-
-                          <div className="overflow-x-auto border border-border bg-white">
-                            <table className="w-full min-w-[780px] text-left">
-                              <thead className="border-b border-border-subtle bg-ivory/60 text-[10px] uppercase tracking-wider text-stone-500">
-                                <tr>
-                                  <th className="px-5 py-4">Name</th>
-                                  <th className="px-5 py-4">Email</th>
-                                  <th className="px-5 py-4">Phone</th>
-                                  <th className="px-5 py-4">Role</th>
-                                  <th className="px-5 py-4">Status</th>
-                                  <th className="px-5 py-4">Actions</th>
-                                </tr>
-                              </thead>
-
-                              <tbody>
-                                {staffList.map((member) => {
-                                  const edit = staffEdits[member.id] || member;
-                                  const isSelf = member.id === user.id;
-
-                                  return (
-                                    <tr key={member.id} className="border-b border-border-subtle last:border-0">
-                                      <td className="px-5 py-4">
-                                        <input
-                                          type="text"
-                                          value={edit.name}
-                                          onChange={(e) =>
-                                            setStaffEdits((prev) => ({
-                                              ...prev,
-                                              [member.id]: { ...edit, name: e.target.value },
-                                            }))
-                                          }
-                                          className="w-40 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
-                                        />
-                                      </td>
-
-                                      <td className="px-5 py-4">
-                                        <input
-                                          type="email"
-                                          value={edit.email}
-                                          onChange={(e) =>
-                                            setStaffEdits((prev) => ({
-                                              ...prev,
-                                              [member.id]: { ...edit, email: e.target.value },
-                                            }))
-                                          }
-                                          className="w-48 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
-                                        />
-                                      </td>
-
-                                      <td className="px-5 py-4">
-                                        <input
-                                          type="tel"
-                                          placeholder="—"
-                                          value={edit.phone}
-                                          onChange={(e) =>
-                                            setStaffEdits((prev) => ({
-                                              ...prev,
-                                              [member.id]: { ...edit, phone: e.target.value },
-                                            }))
-                                          }
-                                          className="w-36 border border-border px-2.5 py-1.5 text-xs outline-none focus:border-forest"
-                                        />
-                                      </td>
-
-                                      <td className="px-5 py-4">
-                                        <select
-                                          value={edit.role}
-                                          onChange={(e) =>
-                                            setStaffEdits((prev) => ({
-                                              ...prev,
-                                              [member.id]: { ...edit, role: e.target.value },
-                                            }))
-                                          }
-                                          className="border border-border bg-white px-2.5 py-1.5 text-xs outline-none focus:border-forest"
-                                        >
-                                          <option value="RESERVATIONS">RESERVATIONS</option>
-                                          <option value="SALES">SALES</option>
-                                          <option value="GM">GM</option>
-                                          <option value="ADMIN">ADMIN</option>
-                                        </select>
-                                      </td>
-
-                                      <td className="px-5 py-4">
-                                        <button
-                                          type="button"
-                                          onClick={() => toggleStaffActive(member)}
-                                          className={`text-[10px] font-semibold underline-offset-2 hover:underline ${
-                                            member.isActive ? "text-green-700" : "text-amber-700"
-                                          }`}
-                                        >
-                                          {member.isActive ? "Active" : "Inactive"}
-                                        </button>
-                                      </td>
-
-                                      <td className="px-5 py-4">
-                                        <div className="flex items-center gap-3">
-                                          <button
-                                            type="button"
-                                            onClick={() => saveStaffMember(member.id)}
-                                            title="Save changes"
-                                            className="flex items-center gap-1 text-xs font-semibold text-forest hover:text-wood"
-                                          >
-                                            <Save size={14} />
-                                            Save
-                                          </button>
-
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              setResetTarget(member);
-                                              setResetPasswordValue("");
-                                            }}
-                                            title="Reset password"
-                                            className="text-wood hover:text-forest"
-                                          >
-                                            <KeyRound size={15} />
-                                          </button>
-
-                                          {!isSelf && (
-                                            <button
-                                              type="button"
-                                              onClick={() => deleteStaffMember(member)}
-                                              title="Delete account"
-                                              className="text-red-500 hover:text-red-700"
-                                            >
-                                              <Trash2 size={15} />
-                                            </button>
-                                          )}
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </section>
-        </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
         ) : (
-          <div className="mt-8 space-y-10">
+          <div className="space-y-10">
+            {/* Create room category */}
+            <section>
+              <div className="mb-5 flex items-center justify-between gap-4">
+                <h2 className="font-display text-2xl text-forest">
+                  Create room category
+                </h2>
+                <GlobalRefreshButton onClick={refresh} refreshing={loading} />
+              </div>
 
-                  {/* Create room category */}
-                  <section>
-                    <div className="mb-5">
-                      <h2 className="font-display text-2xl text-forest">
-                        Create room category
-                      </h2>
-                    </div>
+              <form
+                onSubmit={createRoomType}
+                className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                {[
+                  ["name", "Category name", "e.g. Premium Suite"],
+                  ["roomPrefix", "Room prefix", "e.g. PS"],
+                  ["startingNumber", "Starting number", "101"],
+                  ["maxGuests", "Maximum guests", "2"],
+                  ["area", "Room area (sq. ft.)", "e.g. 450"],
+                  ["amenities", "Amenities (comma separated)", "Wi-Fi, AC, Smart TV"],
+                ].map(([field, label, placeholder]) => (
+                  <div key={field}>
+                    <label className="mb-2 block text-xs font-semibold">
+                      {label}
+                    </label>
+                    <input
+                      required
+                      type={
+                        ["startingNumber", "maxGuests", "area"].includes(field)
+                          ? "number"
+                          : "text"
+                      }
+                      min={
+                        ["startingNumber", "maxGuests", "area"].includes(field)
+                          ? 1
+                          : undefined
+                      }
+                      max={
+                        field === "startingNumber"
+                          ? 999999
+                          : field === "maxGuests"
+                            ? 50
+                            : undefined
+                      }
+                      maxLength={field === "roomPrefix" ? 6 : undefined}
+                      value={newRoomType[field]}
+                      onChange={(event) =>
+                        setNewRoomType((current) => ({
+                          ...current,
+                          [field]: event.target.value,
+                        }))
+                      }
+                      placeholder={placeholder}
+                      className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
+                    />
+                  </div>
+                ))}
 
-                    <form
-                      onSubmit={createRoomType}
-                      className="grid gap-4 border border-border bg-white p-5 sm:grid-cols-2 lg:grid-cols-4"
-                    >
-                      {[
-                        ["name", "Category name", "e.g. Premium Suite"],
-                        ["roomPrefix", "Room prefix", "e.g. PS"],
-                        ["startingNumber", "Starting number", "101"],
-                        ["maxGuests", "Maximum guests", "2"],
-                        ["area", "Room area (sq. ft.)", "e.g. 450"],
-                        ["amenities", "Amenities (comma separated)", "Wi-Fi, AC, Smart TV"],
-                      ].map(([field, label, placeholder]) => (
-                        <div key={field}>
-                          <label className="mb-2 block text-xs font-semibold">
-                            {label}
-                          </label>
-                          <input
-                            required
-                            type={
-                              ["startingNumber", "maxGuests", "area"].includes(field)
-                                ? "number"
-                                : "text"
-                            }
-                            min={
-                              ["startingNumber", "maxGuests", "area"].includes(field)
-                                ? 1
-                                : undefined
-                            }
-                            max={
-                              field === "startingNumber"
-                                ? 999999
-                                : field === "maxGuests"
-                                  ? 50
-                                  : undefined
-                            }
-                            maxLength={field === "roomPrefix" ? 6 : undefined}
-                            value={newRoomType[field]}
-                            onChange={(event) =>
-                              setNewRoomType((current) => ({
-                                ...current,
-                                [field]: event.target.value,
-                              }))
-                            }
-                            placeholder={placeholder}
-                            className="h-11 w-full border border-border px-3 text-sm outline-none focus:border-forest"
-                          />
-                        </div>
-                      ))}
+                <button
+                  type="submit"
+                  disabled={savingRoomType}
+                  className="flex h-11 items-center justify-center gap-2 bg-forest px-5 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50 sm:col-span-2 lg:col-span-4"
+                >
+                  <Plus size={15} />
+                  {savingRoomType ? "Creating..." : "Create category"}
+                </button>
+              </form>
+            </section>
 
-                      <button
-                        type="submit"
-                        disabled={savingRoomType}
-                        className="flex h-11 items-center justify-center gap-2 bg-forest px-5 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:opacity-50 sm:col-span-2 lg:col-span-4"
-                      >
-                        <Plus size={15} />
-                        {savingRoomType ? "Creating..." : "Create category"}
-                      </button>
-                    </form>
-                  </section>
-                    {/* Room categories */}
+            {/* Room categories */}
             <section>
               <div className="mb-5">
                 <h2 className="font-display text-2xl text-forest">
@@ -1833,6 +1976,7 @@ export default function AdminDashboardPage() {
                 </table>
               </div>
             </section>
+
             {/* Add / delete rooms */}
             <section>
               <div className="mb-5">
@@ -1845,11 +1989,10 @@ export default function AdminDashboardPage() {
               </div>
               {roomInventoryMessage.text && (
                 <p
-                  className={`mb-4 border p-3 text-xs ${
-                    roomInventoryMessage.type === "error"
-                      ? "border-red-200 bg-red-50 text-red-700"
-                      : "border-green-200 bg-green-50 text-green-800"
-                  }`}
+                  className={`mb-4 border p-3 text-xs ${roomInventoryMessage.type === "error"
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-green-200 bg-green-50 text-green-800"
+                    }`}
                 >
                   {roomInventoryMessage.text}
                 </p>
@@ -1915,6 +2058,7 @@ export default function AdminDashboardPage() {
                 </button>
               </form>
             </section>
+
             {/* Physical rooms matrix grouped by category */}
             <section>
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

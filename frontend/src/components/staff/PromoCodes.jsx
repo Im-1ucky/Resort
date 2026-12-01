@@ -171,15 +171,12 @@ export default function PromoCodes() {
   ).length;
 
   return (
-    <div className="mt-8 space-y-8">
+    <div className="lg:mt-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-3xl text-forest">
             Promo codes
           </h2>
-          <p className="mt-1 text-xs text-stone-500">
-            Create, monitor and manage promotional discounts.
-          </p>
         </div>
 
         <div className="flex gap-2">
@@ -352,9 +349,6 @@ export default function PromoCodes() {
           <h3 className="font-display text-2xl text-forest">
             All promo codes
           </h3>
-          <p className="mt-1 text-[10px] text-stone-400">
-            Redemption count reflects the backend&apos;s current used count.
-          </p>
         </div>
 
         {loading ? (
@@ -427,15 +421,14 @@ export default function PromoCodes() {
 
                       <td className="px-5 py-4">
                         <span
-                          className={`text-[10px] font-semibold ${
-                            status === "Active"
-                              ? "text-green-700"
-                              : status === "Disabled" ||
-                                  status === "Expired" ||
-                                  status === "Exhausted"
-                                ? "text-red-600"
-                                : "text-amber-700"
-                          }`}
+                          className={`text-[10px] font-semibold ${status === "Active"
+                            ? "text-green-700"
+                            : status === "Disabled" ||
+                              status === "Expired" ||
+                              status === "Exhausted"
+                              ? "text-red-600"
+                              : "text-amber-700"
+                            }`}
                         >
                           {status}
                         </span>

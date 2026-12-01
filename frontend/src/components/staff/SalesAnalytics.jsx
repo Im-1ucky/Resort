@@ -106,15 +106,12 @@ export default function SalesAnalytics() {
   };
 
   return (
-    <div className="mt-8 space-y-8">
+    <div className="lg:mt-8 space-y-8">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display text-3xl text-forest">
             Sales Overview
           </h2>
-          <p className="mt-1 text-xs text-stone-500">
-            Confirmed revenue, payment conversions and category performance.
-          </p>
         </div>
 
         <button
@@ -164,7 +161,7 @@ export default function SalesAnalytics() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="border border-border bg-white p-5">
           <h3 className="font-display text-xl text-forest">
-            Revenue by Room Category
+            Revenue by Category
           </h3>
 
           {sales.revenueByCategory.length === 0 ? (
@@ -335,11 +332,10 @@ export default function SalesAnalytics() {
                     disabled={loading}
                     onClick={() => setPage(item)}
                     aria-current={page === item ? "page" : undefined}
-                    className={`grid size-9 place-items-center border text-xs transition ${
-                      page === item
-                        ? "border-forest bg-forest text-white"
-                        : "border-border text-coffee hover:bg-ivory"
-                    }`}
+                    className={`grid size-9 place-items-center border text-xs transition ${page === item
+                      ? "border-forest bg-forest text-white"
+                      : "border-border text-coffee hover:bg-ivory"
+                      }`}
                   >
                     {item}
                   </button>

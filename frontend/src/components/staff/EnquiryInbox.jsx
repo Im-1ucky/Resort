@@ -69,7 +69,10 @@ function getPageNumbers(current, total) {
   return result;
 }
 
-export default function EnquiryInbox({ showRefresh = true }) {
+export default function EnquiryInbox({
+  showRefresh = true,
+  refreshButton = null,
+}) {
   const router = useRouter();
 
   const [enquiries, setEnquiries] = useState([]);
@@ -138,9 +141,9 @@ export default function EnquiryInbox({ showRefresh = true }) {
   const end = Math.min(page * PAGE_SIZE, pagination.total);
 
   return (
-    <section className="mt-8">
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
+    <section className="lg:mt-8">
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="min-w-0">
           <h2 className="font-display text-3xl text-forest">
             Enquiries
           </h2>
@@ -151,7 +154,7 @@ export default function EnquiryInbox({ showRefresh = true }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => setSearchOpen(!searchOpen)}
             aria-label="Search enquiries"
@@ -159,6 +162,8 @@ export default function EnquiryInbox({ showRefresh = true }) {
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
           </button>
+
+          {refreshButton}
 
           {showRefresh && (
             <button
@@ -310,11 +315,10 @@ export default function EnquiryInbox({ showRefresh = true }) {
                     <button
                       key={item}
                       onClick={() => setPage(item)}
-                      className={`grid size-9 place-items-center border text-xs ${
-                        page === item
+                      className={`grid size-9 place-items-center border text-xs ${page === item
                           ? "border-forest bg-forest text-white"
                           : "border-border bg-white text-coffee hover:bg-cream"
-                      }`}
+                        }`}
                     >
                       {item}
                     </button>
